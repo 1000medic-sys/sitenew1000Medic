@@ -558,7 +558,8 @@ a.chip:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1p
 .story .story__big{font:700 clamp(28px,3vw,42px)/1.15 var(--f);color:var(--text);letter-spacing:-.03em;margin:0}
 .story p{color:var(--text-2);font-size:18px}
 .story__img{margin:36px 0 0;border-radius:var(--r-xl);overflow:hidden;aspect-ratio:4/3;background:var(--surface-3)}
-.story__img img{width:100%;height:100%;object-fit:cover;object-position:50% 48%;transition:transform .8s var(--ease)}
+.story__img img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .8s var(--ease)}
+@media (min-width:861px){.story>div:first-child{align-self:stretch;display:flex;flex-direction:column}.story .story__img{flex:1 1 0;aspect-ratio:auto;min-height:300px;position:relative;margin-top:28px}.story__img img{position:absolute;inset:0}}
 .story__img:hover img{transform:scale(1.02)}
 @media (max-width:860px){.story__img{aspect-ratio:4/3;margin-top:24px}}
 @media (prefers-reduced-motion:reduce){.story__img:hover img{transform:none}}

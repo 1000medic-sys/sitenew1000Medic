@@ -5,7 +5,7 @@ Gerador do novo site 1000Medic.
   python build.py prod      -> ../site-producao   (URLs limpas /produto/slug, para publicar no domínio)
 Textos de produtos, títulos, descrições e JSON-LD vêm do site atual (data.json) sem alteração.
 """
-import json, os, re, sys, shutil, posixpath, html as H, datetime
+import hashlib, json, os, re, sys, shutil, posixpath, html as H, datetime
 from PIL import Image, ImageChops
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'preview'
@@ -33,10 +33,12 @@ def u(path):
     if MODE == 'prod': return (path or '/') + frag
     rel = posixpath.relpath(file_of(path), posixpath.dirname(CUR['file']) or '.')
     return rel + frag
+VER = {}  # versão (hash) de site.css, site.js e search.js: o navegador baixa de novo quando o arquivo muda
 def a(path):
     """asset"""
-    if MODE == 'prod': return '/assets/' + path
-    return posixpath.relpath('assets/' + path, posixpath.dirname(CUR['file']) or '.')
+    v = '?v=' + VER[path] if path in VER else ''
+    if MODE == 'prod': return '/assets/' + path + v
+    return posixpath.relpath('assets/' + path, posixpath.dirname(CUR['file']) or '.') + v
 def root_prefix():
     if MODE == 'prod': return '/'
     d = posixpath.dirname(CUR['file'])
@@ -1039,8 +1041,9 @@ def nf():
 def build():
     os.makedirs(OUT, exist_ok=True)  # arquivos são sobrescritos (pasta sincronizada pelo OneDrive)
     os.makedirs(os.path.join(OUT, 'assets', 'img', 'marcas'), exist_ok=True)
-    shutil.copy(os.path.join(B, 'static', 'site.css'), os.path.join(OUT, 'assets', 'site.css'))
-    shutil.copy(os.path.join(B, 'static', 'site.js'), os.path.join(OUT, 'assets', 'site.js'))
+    for f in ('site.css', 'site.js'):
+        shutil.copy(os.path.join(B, 'static', f), os.path.join(OUT, 'assets', f))
+        VER[f] = hashlib.md5(open(os.path.join(B, 'static', f), 'rb').read()).hexdigest()[:8]
     VB = {'1000medic': (41.9, 69, 116, 56.6), 'agfa': (33.7, 89.8, 132.6, 50.6), 'biolight': (31.1, 78.2, 137.7, 38.6), 'fanem': (30.5, 71.1, 145, 69.8),
           'gabmed': (19.2, 77.5, 161.6, 53), 'ge': (32, 55.9, 138, 100.2), 'sinomdt': (52.5, 63.7, 95, 72.6), 'siui': (42.4, 90.5, 115.1, 27.5)}
     for f in os.listdir(os.path.join(B, 'src_img', 'brands')):
@@ -1057,6 +1060,17 @@ def build():
     s = max(im.size); sq = Image.new('RGBA', (s, s), (255, 255, 255, 0)); sq.paste(im, ((s - im.width) // 2, (s - im.height) // 2))
     sq.resize((64, 64), Image.LANCZOS).save(os.path.join(OUT, 'assets', 'favicon.png'))
     bg = Image.new('RGBA', (s + 40, s + 40), (255, 255, 255, 255)); bg.paste(sq, (20, 20), sq); bg.convert('RGB').resize((180, 180), Image.LANCZOS).save(os.path.join(OUT, 'assets', 'apple-touch-icon.png'))
+
+    # índice de busca
+    idx = []
+    for slug, p in P.items():
+        ci = card_info(slug, 240)
+        uu = file_of('/produto/' + slug) if MODE == 'preview' else 'produto/' + slug
+        idx.append({'n': p['name'], 'c': p['category_name'], 'b': p.get('brand_name', ''), 'u': uu, 'i': 'assets/' + ci[0] if ci else ''})
+    js = 'window.__IDX=' + json.dumps(idx, ensure_ascii=False) + ';'
+    open(os.path.join(OUT, 'assets', 'search.js'), 'w', encoding='utf-8').write(js)
+    VER['search.js'] = hashlib.md5(js.encode('utf-8')).hexdigest()[:8]
+
 
     pages = []
     def emit(path, fn, active='', **kw):
@@ -1080,13 +1094,6 @@ def build():
     CUR['file'] = '404.html'
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(head('/404', title='Página não encontrada · 1000Medic', desc='Página não encontrada.', jsonld=[]).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + header() + '<main id="conteudo">' + nf() + '</main>' + footer())
 
-    # índice de busca
-    idx = []
-    for slug, p in P.items():
-        ci = card_info(slug, 240)
-        uu = file_of('/produto/' + slug) if MODE == 'preview' else 'produto/' + slug
-        idx.append({'n': p['name'], 'c': p['category_name'], 'b': p.get('brand_name', ''), 'u': uu, 'i': 'assets/' + ci[0] if ci else ''})
-    open(os.path.join(OUT, 'assets', 'search.js'), 'w', encoding='utf-8').write('window.__IDX=' + json.dumps(idx, ensure_ascii=False) + ';')
     if MODE == 'preview':
         # GitHub Pages (branch gh-pages) serve os arquivos como estão, sem passar pelo Jekyll
         open(os.path.join(OUT, '.nojekyll'), 'w').close()
