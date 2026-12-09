@@ -194,7 +194,8 @@ def head(path, title=None, desc=None, jsonld=None, extra=''):
     og_img = h.get('og_image') or DOMAIN + '/share/logo.jpg'
     lds = jsonld if jsonld is not None else h.get('jsonld', [])
     ld = ''.join(f'<script type="application/ld+json">{x}</script>' for x in lds)
-    robots = h.get('robots')
+    # a versão de apresentação (site/, publicada no GitHub Pages) fica fora do Google; só a de produção é indexada
+    robots = 'noindex, nofollow' if MODE == 'preview' else h.get('robots')
     return f'''<!DOCTYPE html>
 <html lang="pt-BR" data-root="{root_prefix()}">
 <head>
@@ -1075,6 +1076,9 @@ def build():
         uu = file_of('/produto/' + slug) if MODE == 'preview' else 'produto/' + slug
         idx.append({'n': p['name'], 'c': p['category_name'], 'b': p.get('brand_name', ''), 'u': uu, 'i': 'assets/' + ci[0] if ci else ''})
     open(os.path.join(OUT, 'assets', 'search.js'), 'w', encoding='utf-8').write('window.__IDX=' + json.dumps(idx, ensure_ascii=False) + ';')
+    if MODE == 'preview':
+        # GitHub Pages (branch gh-pages) serve os arquivos como estão, sem passar pelo Jekyll
+        open(os.path.join(OUT, '.nojekyll'), 'w').close()
     if MODE == 'prod':
         sm = ''.join(f'<url><loc>{DOMAIN}{p if p != "/" else "/"}</loc><lastmod>{TODAY}</lastmod></url>' for p in pages if p != '/busca')
         open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
