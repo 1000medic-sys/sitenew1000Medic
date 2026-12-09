@@ -34,7 +34,7 @@ O `--force` vale só para a branch `gh-pages`, que é sempre recriada a partir d
 ## O que mudou na versão 2
 
 - Visual mais claro: azul principal #0873C6 no lugar do marinho, fundos brancos e azul bem claro, fonte Inter.
-- Capa da home com a fachada da fábrica e o logo, "23 anos de história" contando ao abrir a página.
+- Capa da home com a fachada da fábrica e o logo, "23 anos ajudando a salvar vidas" contando ao abrir a página (a frase vem do propósito da empresa).
 - Vitrine de produtos em abas (Equipamentos e Insumos) e destaque da linha 1000Medic.
 - Animações: entrada da capa, revelação ao rolar, contadores, faixa de marcas em movimento. Ficam desligadas para quem pede menos movimento no sistema.
 - Linha do tempo de Sobre nós: o ano ativo é escolhido pela posição na rolagem (funciona também dentro de iframe, como no link do Claude), o primeiro ano já aparece ao chegar na seção, e a barra de anos permite pular direto para um ano.
@@ -69,4 +69,6 @@ O `site.js` faz um POST em JSON para esse endereço e, se ele falhar, volta ao e
 - Fotos da equipe: a foto da taça dos Jogos dos Trabalhadores 2026 (`equipe-trofeu`), em frente à fábrica, é o time inteiro e abre a seção Equipe da home, com o texto ao lado (sem cobrir ninguém). Ela veio do post de 4/12/2026 do Instagram @somos1000medic; o original está em `_build/src_img/instagram/`.
 - Fotos de tomógrafo sem marca: `instalacao-tc-limpa` (SIEMENS e SOMATOM Scope apagados), `instalacao-tc1-limpa` (logo GE) e `instalacao-tc4-limpa` (TOSHIBA e Alexion). Saem de `python prep_v4.py`, que lê os originais em `G:/Meu Drive/MARKETING/BANCO DE IMAGENS/Clientes/Instalações de bombas injetoras/`.
 - Fabricação (home e Sobre nós): a foto da injetora completa com console (`producao-injetora`) vem do ensaio de estúdio `BANCO DE IMAGENS/Produtos/1000medic_Prod_0109.jpg`, também gerada por `prep_v4.py`.
+- Cultura organizacional (Sobre nós): propósito, missão, visão e valores copiados do documento "Cultura Organizacional" da 1000Medic, sem alteração.
+- Fotos do raio-X Fóton1000R montado na fábrica (21/10/2026): originais em `_build/src_img/fabrica/`, vindos de `BANCO CERTO/FOTON1000R PRO/` no Drive; `python prep_v5.py` gera `raio-x-fabrica`, `raio-x-console` e a injetora em fundo branco do ano de 2024 da linha do tempo.
 - Números da capa: 23 anos, 38 produtos em 14 categorias, 9 marcas, 3 unidades. Os de produtos e marcas saem do catálogo; os 23 anos estão fixos no `build.py`.

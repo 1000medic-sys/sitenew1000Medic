@@ -132,6 +132,9 @@ I = {
  'heart': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h7"/></svg>',
  'users': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
  'leaf': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>',
+ 'scale': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M3 7h3c2 0 4.5-1 6-2 1.5 1 4 2 6 2h3"/><path d="m3 16 3-8 3 8a4.2 4.2 0 0 1-6 0zM15 16l3-8 3 8a4.2 4.2 0 0 1-6 0z"/></svg>',
+ 'bulb': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5A6 6 0 1 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg>',
+ 'globe': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>',
  'check': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
 }
 
@@ -440,9 +443,9 @@ def home():
 <section class="cover" data-enter>
  {cover_media('fachada-matriz', 'fachada-vertical-2', 'Fábrica e matriz da 1000Medic em Pato Branco, Paraná, com o letreiro da marca na fachada', '62% 50%', '62% 60%')}
  <div class="wrap cover__in">
-  <p class="cover__years en"><b data-count="23">23</b><span>anos de história<br>no mercado hospitalar</span></p>
+  <p class="cover__years en"><b data-count="23">23</b><span>anos ajudando<br>a salvar vidas</span></p>
   <h1>{split_words('Equipamentos médicos e insumos para hospitais e clínicas')}</h1>
-  <p class="lede en" style="--d:.55s">Desde 2003 em Pato Branco (PR). Distribuímos GE HealthCare, Sino MDT e Biolight, fabricamos injetoras de contraste, aparelhos de raio-X e monitores e cuidamos da assistência técnica.</p>
+  <p class="lede en" style="--d:.55s">Desde 2003 em Pato Branco (PR). Fabricamos injetoras de contraste, aparelhos de raio-X e monitores, distribuímos GE HealthCare, Sino MDT e Biolight e cuidamos da assistência técnica.</p>
   <div class="btns en" style="--d:.7s"><a class="btn btn--white" href="{u('/produtos')}">Ver produtos {I['arr']}</a><a class="btn btn--line-light" href="{u('/contato')}">Solicitar orçamento</a></div>
  </div>
  <div class="wrap cover__facts en" style="--d:.85s"><span><b>{N_PROD} produtos</b> em {N_CATS} categorias</span><span><b>{len(BRANDS)} marcas</b> incluindo a nossa</span><span><b>3 unidades</b> no PR, SP e SC</span><span><b>Assistência técnica</b> própria</span></div>
@@ -466,7 +469,7 @@ def home():
 
 <section class="sec" id="fabricacao">
  <div class="wrap feature">
-  <div class="feature__media"><div class="feature__main">{photo('producao-injetora', 'Injetora de contraste 1000Medic completa, com o console de comando')}</div><div class="feature__inset">{photo('letreiro', 'Letreiro da 1000Medic na fachada da fábrica')}</div></div>
+  <div class="feature__media"><div class="feature__main">{photo('producao-injetora', 'Injetora de contraste 1000Medic completa, com o console de comando')}</div><div class="feature__inset">{photo('raio-x-fabrica', 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco')}</div></div>
   <div>
    <p class="eyebrow">Fabricação própria</p>
    <h2>Injetoras de contraste e raio-X <span class="grad">fabricados em Pato Branco</span></h2>
@@ -487,7 +490,7 @@ def home():
  <div class="wrap">
   <div class="sec__head"><h2>A 1000Medic em números</h2><p class="lede">Da distribuidora regional fundada em 2003 à operação com fábrica, centro de distribuição e filial.</p></div>
   <div class="nums">
-   <div class="num"><b data-count="23">23</b><span>anos no mercado hospitalar</span></div>
+   <div class="num"><b data-count="23">23</b><span>anos de história na saúde</span></div>
    <div class="num"><b data-count="{N_PROD}">{N_PROD}</b><span>produtos em {N_CATS} categorias</span></div>
    <div class="num"><b data-count="{len(BRANDS)}">{len(BRANDS)}</b><span>marcas, incluindo a linha 1000Medic</span></div>
    <div class="num"><b data-count="3">3</b><span>unidades: Pato Branco, Sumaré e Palhoça</span></div>
@@ -724,10 +727,10 @@ TIMELINE = [
  ('2016', 'Sede nova 1000Medic', 'A matriz passa a funcionar em novas instalações em Pato Branco, com as equipes comercial e técnica ampliadas.', ('matriz-lateral',)),
  ('2018', 'Fabricação do Probe Cover', 'Fomos pioneiros na fabricação do Probe Cover, protetor de sonda, e ampliamos a rede logística para todo o país.', ('tl-probe-cover',)),
  ('2019', 'Equipamentos médico-hospitalares', 'Entram no catálogo bombas de infusão, aparelhos de anestesia, monitores e eletrocardiógrafos.', ('tl-anestesia',)),
- ('2020', 'Fábrica própria', 'Inauguramos a fábrica, que durante a pandemia de Covid-19 produziu máscaras para abastecer a rede de saúde.', ('fabrica-interna',)),
+ ('2020', 'Fábrica própria', 'Inauguramos a fábrica em plena pandemia de Covid-19 e colocamos a produção a serviço da vida: fabricamos máscaras para proteger profissionais de saúde e a população quando o país mais precisava.', ('fabrica-interna',)),
  ('2022', 'Bioimpressora Dr. Invivo 4D', 'Trouxemos ao mercado brasileiro a bioimpressora Dr. Invivo 4D.', ('tl-dr-invivo',)),
  ('2023', '20 anos e a linha de ultrassons', 'Completamos 20 anos e lançamos no Brasil a linha de aparelhos de ultrassom.', ('tl-ultrassom',)),
- ('2024', 'Equipamentos fabricados no Brasil', 'Saem da fábrica os primeiros monitores multiparâmetro e injetoras de contraste produzidos pela 1000Medic. No mesmo ano começam as obras da nova fábrica.', ('primeira-injetora', 'tl-n1012')),
+ ('2024', 'Equipamentos fabricados no Brasil', 'Saem da fábrica os primeiros monitores multiparâmetro e injetoras de contraste produzidos pela 1000Medic. No mesmo ano começam as obras da nova fábrica.', ('tl-injetora-1000medic', 'tl-n1012')),
  ('2025', 'Inauguração da nova fábrica', 'A nova fábrica da 1000Medic é inaugurada em Pato Branco (PR), ao lado da sede.', ('fachada-matriz',)),
  ('2026', 'Fabricação dos raios-X Fóton1000R', 'Começa a fabricação dos aparelhos de raio-X Fóton1000R em Pato Branco. São 23 anos de operação, com centro de distribuição em Sumaré (SP), filial em Palhoça (SC) e clientes em todo o Brasil.', ('tl-foton1000r',)),
 ]
@@ -741,14 +744,14 @@ TL_ALT = {
  'fabrica-interna': 'Área interna da fábrica da 1000Medic',
  'tl-dr-invivo': 'Bioimpressora Dr. Invivo 4D',
  'tl-ultrassom': 'Aparelhos de ultrassom Apogee 5300 e Apogee 6300',
- 'primeira-injetora': 'Equipe da 1000Medic com a primeira injetora de contraste produzida pela empresa',
+ 'tl-injetora-1000medic': 'Injetora de contraste SinoPower-D, fabricada pela 1000Medic em Pato Branco',
  'tl-n1012': 'Monitor multiparâmetro N1012, fabricado pela 1000Medic, visto de frente e de trás',
  'fachada-matriz': 'Nova fábrica da 1000Medic ao lado da sede, em Pato Branco',
  'tl-foton1000r': 'Aparelho de raio-X Fóton1000R Pro, fabricado pela 1000Medic',
 }
 # Produto em fundo claro: aparece inteiro (sem corte), com respiro, e o ano em azul.
 TL_FIT = {'tl-contrastes': '#fff', 'tl-injetora-2013': '#fff', 'tl-probe-cover': '#fff', 'tl-anestesia': '#fff',
-          'tl-dr-invivo': '#ebebeb', 'tl-ultrassom': '#fff', 'tl-n1012': '#fff', 'tl-foton1000r': '#fff'}
+          'tl-dr-invivo': '#ebebeb', 'tl-ultrassom': '#fff', 'tl-injetora-1000medic': '#fff', 'tl-n1012': '#fff', 'tl-foton1000r': '#fff'}
 # Foto que precisa aparecer inteira (todo mundo na foto): sem corte, com a própria foto desfocada no fundo.
 TL_BLUR = {'primeira-injetora': 'tl-primeira-injetora-blur'}
 TL_POS = {'tl-sede-2003': '50% 50%', 'matriz-lateral': '50% 50%'}
@@ -778,22 +781,25 @@ def sobre():
  <div class="wrap cover__in">
   {crumbs([('Início', '/'), ('Sobre nós', None)])}
   <p class="eyebrow en">Sobre a 1000Medic</p>
-  <h1>{split_words('Distribuidora e fabricante de equipamentos médicos desde 2003')}</h1>
-  <p class="lede en" style="--d:.6s">Nascemos em Pato Branco (PR) para atender o sudoeste do Paraná. Hoje fornecemos equipamentos, insumos e assistência técnica para hospitais e clínicas de todo o país, e fabricamos as nossas injetoras de contraste e aparelhos de raio-X.</p>
+  <h1>{split_words('Fabricante e distribuidora de equipamentos médicos desde 2003')}</h1>
+  <p class="lede en" style="--d:.6s">Nascemos em Pato Branco (PR) para atender o sudoeste do Paraná. Hoje fabricamos as nossas injetoras de contraste e aparelhos de raio-X e fornecemos equipamentos, insumos e assistência técnica para hospitais e clínicas de todo o país.</p>
   <div class="btns en" style="--d:.75s"><a class="btn btn--white" href="#historia">Ver a linha do tempo {I['arr']}</a><a class="btn btn--line-light" href="{u('/contato')}">Falar com a equipe</a></div>
  </div>
- <div class="wrap cover__facts en" style="--d:.9s"><span><b>Desde 2003</b> em Pato Branco (PR)</span><span><b>Fábrica própria</b> desde 2020</span><span><b>CD</b> em Sumaré (SP)</span><span><b>Filial</b> em Palhoça (SC)</span></div>
+ <div class="wrap cover__facts en" style="--d:.9s"><span><b>Fábrica própria</b> desde 2020</span><span><b>Desde 2003</b> em Pato Branco (PR)</span><span><b>CD</b> em Sumaré (SP)</span><span><b>Filial</b> em Palhoça (SC)</span></div>
  {seal('ab')}
 </section>
 
 <section class="sec"><div class="wrap story">
- <div><p class="eyebrow">Nossa história</p><p class="story__big">De distribuidora regional a uma operação com <span class="grad">fábrica própria</span>, centro de distribuição em São Paulo e filial em Santa Catarina.</p></div>
+ <div><p class="eyebrow">Nossa história</p><p class="story__big">De distribuidora regional a fabricante, com <span class="grad">fábrica própria</span> em Pato Branco, centro de distribuição em São Paulo e filial em Santa Catarina.</p>
+  <figure class="story__img">{photo('letreiro', 'Letreiro da 1000Medic na fachada da fábrica em Pato Branco')}</figure></div>
  <div>
-  <p>A 1000Medic iniciou suas atividades em novembro de 2003, na cidade de Pato Branco, no Paraná. A operação começou atendendo a região sudoeste do estado e, a partir do planejamento estratégico, expandiu a área de atuação para todo o território nacional.</p>
-  <p>Ao longo do caminho vieram as parcerias com fabricantes como GE HealthCare e Sino MDT, a assistência técnica própria e, a partir de 2018, a fabricação no Brasil.</p>
+  <p>A 1000Medic começou em novembro de 2003, em Pato Branco, no Paraná, atendendo hospitais e clínicas do sudoeste do estado. Com o planejamento estratégico, a operação cresceu e passou a atender todo o território nacional.</p>
+  <p>A fabricação começou em 2018, com o Probe Cover, protetor de sonda. Em 2020 inauguramos a fábrica própria e, em 2024, saíram dela as primeiras injetoras de contraste e os primeiros monitores multiparâmetro com a marca 1000Medic.</p>
+  <p>Em 2025 inauguramos a nova fábrica, ao lado da sede, e em 2026 começamos a fabricar os aparelhos de raio-X Fóton1000R. Hoje todas as injetoras de contraste e todos os aparelhos de raio-X da marca 1000Medic são produzidos em Pato Branco.</p>
+  <p>Junto com a fabricação, seguimos distribuindo marcas como GE HealthCare, Sino MDT e Biolight, com centro de distribuição em Sumaré (SP), filial em Palhoça (SC) e assistência técnica própria.</p>
   <div class="facts">
    <div class="fact"><b>2003</b><span>Fundação em Pato Branco (PR)</span></div>
-   <div class="fact"><b>9 marcas</b><span>no catálogo, incluindo a linha 1000Medic</span></div>
+   <div class="fact"><b>2020</b><span>Fábrica própria em Pato Branco</span></div>
    <div class="fact"><b>3 unidades</b><span>Pato Branco, Sumaré e Palhoça</span></div>
   </div>
  </div>
@@ -808,16 +814,16 @@ def sobre():
 </div></section>
 
 <section class="sec"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Fabricação</p><h2>Fabricação no Brasil, em Pato Branco</h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic são fabricados aqui. A produção começou em 2018 com o Probe Cover, protetor de sonda, e em 2024 vieram os primeiros monitores multiparâmetro.</p></div>
+ <div class="sec__head"><div><p class="eyebrow">Fabricação</p><h2>Fabricação no Brasil, em Pato Branco</h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic são fabricados aqui. A produção começou em 2018 com o Probe Cover, protetor de sonda. Em 2024 vieram os primeiros monitores multiparâmetro e, em 2026, os aparelhos de raio-X Fóton1000R.</p></div>
  <div class="gallery3">
   <figure>{photo('producao-injetora', 'Injetora de contraste 1000Medic completa, com o console de comando')}</figure>
-  <figure>{photo('producao-detalhe', 'Detalhe das injetoras de contraste com a marca 1000Medic')}</figure>
-  <figure>{photo('letreiro', 'Letreiro da 1000Medic na fachada da fábrica')}</figure>
+  <figure>{photo('raio-x-fabrica', 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco')}</figure>
+  <figure>{photo('raio-x-console', 'Painel de comando do raio-X Fóton1000R, com o logo da 1000Medic na coluna')}</figure>
  </div>
 </div></section>
 
 <section class="sec sec--soft" id="equipe"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Equipe</p><h2>As pessoas da 1000Medic</h2></div><p class="lede">Todos os colaboradores da 1000Medic, de comercial, fábrica, logística e assistência técnica. Em 2026 o time levou o 1º lugar geral feminino e o 4º lugar geral masculino nos Jogos dos Trabalhadores de Pato Branco. <a class="more" href="{u('/trabalhe-conosco')}">Trabalhe conosco {I['right']}</a></p></div>
+ <div class="sec__head"><div><p class="eyebrow">Pessoas</p><h2>Equipe 1000Medic</h2></div><p class="lede">Todos os colaboradores da 1000Medic, de comercial, fábrica, logística e assistência técnica. Em 2026 o time levou o 1º lugar geral feminino e o 4º lugar geral masculino nos Jogos dos Trabalhadores de Pato Branco. <a class="more" href="{u('/trabalhe-conosco')}">Trabalhe conosco {I['right']}</a></p></div>
  <div class="trio">
   <figure>{photo('equipe-copa', 'Equipe da 1000Medic reunida na matriz, com a camisa amarela da empresa')}</figure>
   <figure>{photo('equipe-trofeu', 'Equipe da 1000Medic com o troféu dos Jogos dos Trabalhadores de Pato Branco, em frente à fábrica')}</figure>
@@ -826,16 +832,21 @@ def sobre():
 </div></section>
 
 <section class="sec"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Propósito</p><h2>Missão, visão e valores</h2></div><p class="lede">O que orienta as decisões da 1000Medic com clientes, fornecedores e equipe.</p></div>
+ <div class="sec__head"><div><p class="eyebrow">Cultura organizacional</p><h2>Propósito, missão, visão e valores</h2></div><p class="lede">O que orienta as decisões da 1000Medic com clientes, fornecedores e equipe.</p></div>
+ <div class="purpose"><span class="tag">Propósito</span><p>Entregamos soluções que ajudam a salvar vidas!</p></div>
  <div class="mvv">
-  <div class="mvv__card"><span class="tag">Missão</span><p>Distribuir soluções inteligentes, promovendo a qualidade de vida.</p></div>
-  <div class="mvv__card"><span class="tag">Visão</span><p>Ser reconhecida pela excelência dos produtos distribuídos e dos serviços prestados, para sempre estar entre os principais fabricantes, importadores e distribuidores de produtos para a saúde.</p></div>
+  <div class="mvv__card"><span class="tag">Missão</span><p>Oferecer soluções inteligentes, que impactam na vida das pessoas no cuidado com a saúde.</p></div>
+  <div class="mvv__card"><span class="tag">Visão</span><p>Ser a melhor empresa que oferece soluções inteligentes para a saúde no Brasil.</p></div>
  </div>
- <div class="values">
-  <div class="value">{I['heart']}<b>Respeito à vida e ao meio ambiente</b><p>Preocupação com a qualidade e a segurança em tudo o que a empresa faz.</p></div>
-  <div class="value">{I['shield']}<b>Qualidade e segurança</b><p>Produtos de qualidade e suporte técnico qualificado em toda a operação.</p></div>
-  <div class="value">{I['users']}<b>Foco no cliente</b><p>Atendimento ágil, do orçamento à manutenção do equipamento.</p></div>
-  <div class="value">{I['leaf']}<b>Inovação e sustentabilidade</b><p>Busca contínua por novos produtos e processos, com coerência e integridade.</p></div>
+ <div class="mvv__card mvv__card--vals"><span class="tag">Valores</span>
+  <ul class="vals">
+   <li>{I['users']}<span>Respeito</span></li>
+   <li>{I['scale']}<span>Ética</span></li>
+   <li>{I['bulb']}<span>Inovação</span></li>
+   <li>{I['badge']}<span>Comprometimento</span></li>
+   <li>{I['heart']}<span>Valorização da Vida</span></li>
+   <li>{I['globe']}<span>Responsabilidade Social</span></li>
+  </ul>
  </div>
 </div></section>
 
