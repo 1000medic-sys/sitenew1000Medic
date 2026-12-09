@@ -1,0 +1,14 @@
+# Só entram no repositório o site e o gerador; o resto da pasta fica fora.
+/*
+!/.gitignore
+!/README.md
+!/LEIA-ME.md
+!/_build/
+!/site/
+!/site-producao/
+
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

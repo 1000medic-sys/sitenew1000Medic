@@ -1,0 +1,149 @@
+/* 1000Medic — comportamento do site (sem dependências) */
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* cabeçalho: sombra ao rolar */
+  const hd = $('.hd');
+  const onScroll = () => hd && hd.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* menu Produtos (clique e teclado; hover no desktop) */
+  for (const dd of $$('.dd')) {
+    const btn = $('button', dd);
+    let t;
+    const set = (o) => { dd.classList.toggle('is-open', o); btn.setAttribute('aria-expanded', o); };
+    btn.addEventListener('click', () => set(!dd.classList.contains('is-open')));
+    dd.addEventListener('mouseenter', () => { clearTimeout(t); if (matchMedia('(hover:hover)').matches) set(true); });
+    dd.addEventListener('mouseleave', () => { t = setTimeout(() => set(false), 160); });
+    dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    document.addEventListener('click', (e) => { if (!dd.contains(e.target)) set(false); });
+  }
+
+  /* menu mobile */
+  const mnav = $('.mnav');
+  const openers = $$('[data-menu-open]'), closers = $$('[data-menu-close]');
+  const setMenu = (o) => {
+    if (!mnav) return;
+    mnav.classList.toggle('is-open', o);
+    openers.forEach((b) => b.setAttribute('aria-expanded', o));
+    document.body.style.overflow = o ? 'hidden' : '';
+    if (o) { const f = $('a,button,summary', mnav); f && f.focus(); }
+  };
+  openers.forEach((b) => b.addEventListener('click', () => setMenu(true)));
+  closers.forEach((b) => b.addEventListener('click', () => { setMenu(false); openers[0] && openers[0].focus(); }));
+  mnav && mnav.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  /* busca de produtos */
+  const sBox = $('.search'), sIn = $('#q'), sRes = $('.search__res');
+  const IDX = window.__IDX || [];
+  const ROOT = document.documentElement.dataset.root || '';
+  const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let active = -1;
+  const render = () => {
+    const q = norm(sIn.value.trim());
+    const hits = q ? IDX.filter((p) => norm(p.n + ' ' + p.c + ' ' + p.b).includes(q)).slice(0, 8) : IDX.slice(0, 6);
+    active = -1;
+    sRes.innerHTML = hits.length
+      ? hits.map((p) => `<a href="${esc(ROOT + p.u)}"><img src="${esc(ROOT + p.i)}" alt=""><span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.b)}</small></span></a>`).join('')
+      : '<p class="search__empty">Nenhum produto com esse nome. Tente pela categoria, como “injetora” ou “contraste”.</p>';
+  };
+  const setSearch = (o) => {
+    if (!sBox) return;
+    sBox.classList.toggle('is-open', o);
+    document.body.style.overflow = o ? 'hidden' : '';
+    if (o) { sIn.value = ''; render(); setTimeout(() => sIn.focus(), 20); }
+  };
+  $$('[data-search-open]').forEach((b) => b.addEventListener('click', () => { setMenu(false); setSearch(true); }));
+  sBox && sBox.addEventListener('click', (e) => { if (e.target === sBox) setSearch(false); });
+  sIn && sIn.addEventListener('input', render);
+  sBox && sBox.addEventListener('keydown', (e) => {
+    const links = $$('a', sRes);
+    if (e.key === 'Escape') setSearch(false);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!links.length) return;
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links.forEach((l, i) => l.classList.toggle('is-active', i === active));
+      links[active].scrollIntoView({ block: 'nearest' });
+    }
+    if (e.key === 'Enter' && document.activeElement === sIn) { const l = links[Math.max(active, 0)]; if (l) l.click(); }
+  });
+  addEventListener('keydown', (e) => { if ((e.key === '/' || (e.key === 'k' && (e.ctrlKey || e.metaKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); setSearch(true); } });
+
+  /* galeria do produto */
+  for (const g of $$('.gal')) {
+    const track = $('.gal__track', g), slides = $$('.gal__slide', g), thumbs = $$('.gal__thumbs button', g);
+    let cur = 0;
+    const go = (i) => { cur = (i + slides.length) % slides.length; track.scrollTo({ left: slides[cur].offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); mark(); };
+    const mark = () => thumbs.forEach((t, i) => t.setAttribute('aria-current', i === cur));
+    thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+    $$('[data-gal]', g).forEach((b) => b.addEventListener('click', () => go(cur + (+b.dataset.gal))));
+    g.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+    let st; track.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { cur = Math.round(track.scrollLeft / track.clientWidth); mark(); }, 80); }, { passive: true });
+  }
+
+  /* subnavegação: marca a seção visível */
+  const sub = $$('.subnav__in a[href^="#"]');
+  if (sub.length) {
+    const map = new Map(sub.map((a) => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { sub.forEach((a) => a.classList.remove('is-on')); const a = map.get(e.target.id); a && a.classList.add('is-on'); }
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    map.forEach((_, id) => { const el = document.getElementById(id); el && io.observe(el); });
+  }
+
+  /* linha do tempo: capítulos trocam a foto fixa */
+  const tl = $('.tl');
+  if (tl) {
+    const pins = $$('.tl__pin img', tl), year = $('.tl__year', tl), steps = $$('.tl__step', tl);
+    const show = (i) => {
+      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+      const want = steps[i].dataset.img;
+      pins.forEach((p) => p.classList.toggle('is-on', p.dataset.img === want));
+      if (year) year.textContent = steps[i].dataset.year;
+    };
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(steps.indexOf(e.target)); }, { rootMargin: '-48% 0px -48% 0px' });
+    steps.forEach((s) => io.observe(s));
+    show(0);
+  }
+
+  /* formulários: valida e monta a mensagem para WhatsApp ou e-mail.
+     Para enviar direto ao CRM, defina data-endpoint="https://..." no <form>. */
+  for (const f of $$('form[data-lead]')) {
+    const ok = $('.form__ok', f.parentElement);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      let bad = null;
+      for (const fl of $$('.field', f)) {
+        const inp = $('input,select,textarea', fl);
+        const v = (inp.value || '').trim();
+        let fail = inp.required && !v;
+        if (!fail && inp.type === 'email' && v) fail = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+        if (!fail && inp.type === 'tel' && v) fail = v.replace(/\D/g, '').length < 10;
+        fl.classList.toggle('is-bad', fail);
+        inp.setAttribute('aria-invalid', fail);
+        if (fail && !bad) bad = inp;
+      }
+      if (bad) { bad.focus(); return; }
+      const data = Object.fromEntries(new FormData(f));
+      const labels = Object.fromEntries($$('.field', f).map((fl) => [$('input,select,textarea', fl).name, $('label', fl).textContent.trim()]));
+      const lines = [f.dataset.lead];
+      for (const [k, v] of Object.entries(data)) if (String(v).trim()) lines.push(`${labels[k] || k}: ${v}`);
+      const text = lines.join('\n');
+      if (f.dataset.endpoint) {
+        try {
+          const r = await fetch(f.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          if (r.ok) { ok.innerHTML = '<b>Recebemos sua mensagem.</b> Nossa equipe vai entrar em contato pelo telefone ou e-mail informado.'; ok.classList.add('is-on'); f.reset(); return; }
+        } catch (_) { /* segue para o envio manual */ }
+      }
+      const wa = 'https://wa.me/5546999091114?text=' + encodeURIComponent(text);
+      const mail = 'mailto:contato@1000medic.com.br?subject=' + encodeURIComponent(f.dataset.lead) + '&body=' + encodeURIComponent(text);
+      ok.innerHTML = '<b>Sua mensagem está pronta.</b> Escolha por onde enviar para a equipe 1000Medic:<div class="btns" style="margin-top:12px"><a class="btn btn--wa btn--ghost" target="_blank" rel="noopener" href="' + wa + '">Enviar pelo WhatsApp</a><a class="btn btn--ghost" href="' + mail + '">Enviar por e-mail</a></div><small style="display:block;margin-top:10px;color:var(--ink-3)">WhatsApp +55 46 99909-1114 · contato@1000medic.com.br</small>';
+      ok.classList.add('is-on');
+      ok.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    });
+    $$('input,select,textarea', f).forEach((i) => i.addEventListener('input', () => i.closest('.field').classList.remove('is-bad')));
+  }
+}
