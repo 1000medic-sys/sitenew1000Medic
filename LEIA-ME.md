@@ -17,6 +17,20 @@ python build.py prod      # gera site-producao/
 
 Precisa de Python 3 com Pillow e BeautifulSoup.
 
+## GitHub e endereço de apresentação
+
+- Repositório público: https://github.com/1000medic-sys/sitenew1000Medic (branch `main`).
+- A pasta `site/` fica no ar em https://1000medic-sys.github.io/sitenew1000Medic/, pelo GitHub Pages, a partir da branch `gh-pages`.
+- As páginas de `site/` levam `noindex`, para o Google não indexar essa cópia; só `site-producao/` é feita para o domínio.
+- Para atualizar o endereço depois de gerar de novo: faça o commit em `main` e rode, na raiz do projeto:
+
+```
+git push origin main
+git push origin "$(git subtree split --prefix site main):refs/heads/gh-pages" --force
+```
+
+O `--force` vale só para a branch `gh-pages`, que é sempre recriada a partir de `site/`.
+
 ## O que mudou na versão 2
 
 - Visual mais claro: azul principal #0873C6 no lugar do marinho, fundos brancos e azul bem claro, fonte Inter.
