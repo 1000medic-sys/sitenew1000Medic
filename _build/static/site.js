@@ -161,26 +161,6 @@
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const fx = [], setups = [];
 
-  /* capa: presa no topo, encolhe até virar um cartão */
-  const cpin = $('.cover-pin');
-  if (cpin && !reduce) {
-    const cv = $('.cover', cpin);
-    let on = false;
-    setups.push(() => {
-      cv.style.removeProperty('--p');
-      cpin.classList.add('is-pin');
-      /* só prende se o texto da capa couber inteiro na tela (soma o que não é foto nem selo) */
-      const need = [...cv.children].filter((el) => getComputedStyle(el).position !== 'absolute').reduce((s, el) => s + el.offsetHeight, 0);
-      on = innerWidth > 760 && need <= cv.clientHeight + 1;
-      if (!on) cpin.classList.remove('is-pin');
-    });
-    fx.push(() => {
-      if (!on) return;
-      const run = cpin.offsetHeight - innerHeight;
-      cv.style.setProperty('--p', clamp01(-cpin.getBoundingClientRect().top / run).toFixed(4));
-    });
-  }
-
   /* frase: começa a acender quando o topo dela entra na tela (90% da altura) e termina
      quando o centro dela chega um pouco abaixo do meio da tela (55%), antes de ela sair */
   const say = $('.say');
@@ -303,6 +283,12 @@
         if (fail && !bad) bad = inp;
       }
       if (bad) { bad.focus(); return; }
+      if (f.hasAttribute('data-off')) {
+        ok.innerHTML = '<b>Esta é uma versão de apresentação do site.</b> O envio de formulários está desativado por enquanto.';
+        ok.classList.add('is-on');
+        ok.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
       const data = Object.fromEntries(new FormData(f));
       const labels = Object.fromEntries($$('.field', f).map((fl) => [$('input,select,textarea', fl).name, $('label', fl).textContent.trim()]));
       const lines = [f.dataset.lead];

@@ -756,15 +756,8 @@ img.fit--blur{background-size:cover;background-position:center}
 
 
 /* ---------- home: movimento ligado à rolagem ----------
-   capa que vira cartão, frase que acende, linha 1000Medic que passa de lado e fabricação ano a ano.
+   frase que acende, linha 1000Medic que passa de lado e fabricação ano a ano.
    O site.js liga cada um só quando cabe na tela; com "reduzir movimento" tudo fica parado e legível. */
-/* capa: no computador fica presa e encolhe até virar um cartão de cantos arredondados */
-.cover-pin{position:relative;margin-top:calc(-1 * var(--head-h))}
-.cover-pin>.cover{margin-top:0}
-.cover-pin.is-pin{height:155svh}
-.cover-pin.is-pin>.cover{--p:0;position:sticky;top:0;height:100svh;min-height:0;transform:scale(calc(1 - var(--p) * .1));transform-origin:50% 55%;border-radius:calc(var(--p) * 40px);box-shadow:0 40px 80px -40px rgba(6,60,110,calc(var(--p) * .55));will-change:transform}
-.cover-pin.is-pin .cover__media{transform:scale(calc(1 + var(--p) * .08))}
-.cover-pin.is-pin .cover__in{padding-top:calc(var(--head-h) + 12px)}
 /* capa da home sem a fileira de blocos: respiro abaixo dos botões */
 .cover__in--end{padding-bottom:clamp(56px,7vw,104px)}
 @media (max-width:760px){.cover__in--end{padding-bottom:8px}}
@@ -820,7 +813,10 @@ img.fit--blur{background-size:cover;background-position:center}
 .nw{white-space:nowrap}
 
 @media (prefers-reduced-motion:reduce){
-  .cover-pin.is-pin{height:auto}
   .say.is-live .sw{color:var(--text)}
   .say.is-live .sw--b{color:var(--blue)}
 }
+/* versão de apresentação: contato sem link */
+a[data-off]{cursor:not-allowed}
+a[data-off]:hover{transform:none;box-shadow:none}
+.channels a[data-off]:hover{border-color:var(--line)}

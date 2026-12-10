@@ -16,6 +16,10 @@ D = json.load(open(os.path.join(B, 'data.json'), encoding='utf-8'))
 P = D['products']; L = D['lists']; HEADS = D['heads']
 TODAY = datetime.date.today().isoformat()
 WA = '5546999091114'
+# Contato desligado na versão de apresentação: formulários não enviam e WhatsApp, e-mail e
+# telefone aparecem sem link. Para religar (no lançamento, com o CRM ligado), troque para True.
+CONTATO_ATIVO = False
+OFF_TIP = 'Desativado nesta versão de apresentação'
 
 esc = lambda s: H.escape(str(s or ''), quote=True)
 
@@ -382,10 +386,20 @@ def close_section(title='Fale com um especialista da 1000Medic', text='Conte o q
  {lead_form('orcamento', product)}
 </div></section>'''
 
+def sem_contato(html):
+    """versão de apresentação: tira o link de WhatsApp, e-mail e telefone e trava os formulários"""
+    if CONTATO_ATIVO:
+        return html
+    def off(m):
+        tag = re.sub(r'\s(?:href|target|rel)="[^"]*"', '', m.group(0))
+        return tag[:-1] + f' aria-disabled="true" data-off title="{OFF_TIP}">'
+    html = re.sub(r'<a\b[^>]*\shref="(?:https://wa\.me/|mailto:|tel:)[^"]*"[^>]*>', off, html)
+    return html.replace('<form data-lead=', '<form data-off data-lead=')
+
 def write(path, html):
     fn = os.path.join(OUT, file_of(path))
     os.makedirs(os.path.dirname(fn), exist_ok=True)
-    open(fn, 'w', encoding='utf-8').write(html)
+    open(fn, 'w', encoding='utf-8').write(sem_contato(html))
 
 RV = ('sec__head', 'grid-p', 'posts', 'gallery3', 'units', 'mvv', 'values', 'tiles', 'feature', 'nums', 'band', 'list-close', 'story', 'duo', 'trio', 'team', 'brands', 'svc__list', 'close', 'spec', 'pp-split')
 def page(path, body, active='', **kw):
@@ -462,7 +476,6 @@ def home():
            ('shield', 'Trocas e garantia', 'Abra um chamado e a equipe orienta todo o processo de troca ou garantia.')]
     path = ''.join(f'<li><span class="path__dot" style="--i:{i}">{I[ic]}</span><div><b>{t}</b><p>{d}</p></div></li>' for i, (ic, t, d) in enumerate(svc))
     return f'''
-<div class="cover-pin">
 <section class="cover" data-enter>
  {cover_media('fachada-matriz', 'fachada-vertical-2', 'Fábrica e matriz da 1000Medic em Pato Branco, Paraná, com o letreiro da marca na fachada', '62% 50%', '62% 60%')}
  <div class="wrap cover__in cover__in--end">
@@ -473,7 +486,6 @@ def home():
  </div>
  {seal('hs')}
 </section>
-</div>
 
 <section class="say" aria-labelledby="say-t">
  <div class="wrap">
@@ -1121,7 +1133,7 @@ def build():
     for nm in D['pages']: emit('/' + nm, lambda n=nm: legal(n))
     emit('/busca', busca, title='Buscar produtos · 1000Medic', desc='Busque produtos da 1000Medic por nome, categoria ou marca.', jsonld=[], extra='<meta name="robots" content="noindex, follow">')
     CUR['file'] = '404.html'
-    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(head('/404', title='Página não encontrada · 1000Medic', desc='Página não encontrada.', jsonld=[]).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + header() + '<main id="conteudo">' + nf() + '</main>' + footer())
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(sem_contato(head('/404', title='Página não encontrada · 1000Medic', desc='Página não encontrada.', jsonld=[]).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + header() + '<main id="conteudo">' + nf() + '</main>' + footer()))
 
     if MODE == 'preview':
         # GitHub Pages (branch gh-pages) serve os arquivos como estão, sem passar pelo Jekyll

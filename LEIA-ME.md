@@ -50,7 +50,8 @@ O `--force` vale só para a branch `gh-pages`, que é sempre recriada a partir d
 
 ## Para a agência ou TI ligar no CRM
 
-Hoje os formulários validam os campos e montam a mensagem para envio por WhatsApp ou e-mail.
+Na versão de apresentação o contato está desligado: `CONTATO_ATIVO = False` no começo de `_build/build.py`. Assim os formulários só validam os campos e avisam que o envio está desativado, e WhatsApp, e-mail e telefone aparecem sem link.
+Para religar, troque para `True` e gere o site de novo. Com o contato ligado, os formulários montam a mensagem para envio por WhatsApp ou e-mail.
 Para enviar direto ao CRM, coloque `data-endpoint="https://..."` no `<form data-lead>`, na função `lead_form` de `_build/build.py`.
 O `site.js` faz um POST em JSON para esse endereço e, se ele falhar, volta ao envio por WhatsApp ou e-mail.
 
