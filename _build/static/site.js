@@ -119,10 +119,17 @@
       slides = steps[i].dataset.img.split(' '); slide = 0; paint();
     };
     const go = (d) => { if (slides.length < 2) return; slide = (slide + d + slides.length) % slides.length; paint(); };
+    /* home: a linha azul desce junto com a leitura até a bolinha do ano da vez */
+    const stepsBox = $('.tl__steps', tl), draw = tl.classList.contains('tl--draw');
     const pick = () => {
       const line = innerHeight * 0.4; let i = 0;
       for (let k = 0; k < steps.length; k++) { if (steps[k].getBoundingClientRect().top <= line) i = k; else break; }
       show(i);
+      if (draw) {
+        const end = steps[steps.length - 1].offsetTop + 14;
+        const h = reduce ? end : Math.max(0, Math.min(end, line - stepsBox.getBoundingClientRect().top));
+        stepsBox.style.setProperty('--fill', h.toFixed(1) + 'px');
+      }
     };
     addEventListener('scroll', pick, { passive: true });
     addEventListener('resize', pick);
@@ -147,6 +154,95 @@
     track.addEventListener('scroll', upd, { passive: true });
     dots.forEach((d, k) => d.addEventListener('click', () => track.scrollTo({ left: items[k].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' })));
     upd();
+  }
+
+  /* home: efeitos ligados à rolagem. Tudo é calculado pela posição na página (funciona também dentro do
+     iframe do link do Claude) e cada efeito só liga quando cabe na tela. */
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const fx = [], setups = [];
+
+  /* capa: presa no topo, encolhe até virar um cartão */
+  const cpin = $('.cover-pin');
+  if (cpin && !reduce) {
+    const cv = $('.cover', cpin);
+    let on = false;
+    setups.push(() => {
+      cv.style.removeProperty('--p');
+      cpin.classList.add('is-pin');
+      /* só prende se o texto da capa couber inteiro na tela (soma o que não é foto nem selo) */
+      const need = [...cv.children].filter((el) => getComputedStyle(el).position !== 'absolute').reduce((s, el) => s + el.offsetHeight, 0);
+      on = innerWidth > 760 && need <= cv.clientHeight + 1;
+      if (!on) cpin.classList.remove('is-pin');
+    });
+    fx.push(() => {
+      if (!on) return;
+      const run = cpin.offsetHeight - innerHeight;
+      cv.style.setProperty('--p', clamp01(-cpin.getBoundingClientRect().top / run).toFixed(4));
+    });
+  }
+
+  /* frase: acende palavra por palavra entre a entrada na tela e o meio dela */
+  const say = $('.say');
+  if (say && !reduce) {
+    const box = $('.say__txt', say), ws = $$('.sw', say);
+    let lit = -1;
+    say.classList.add('is-live');
+    fx.push(() => {
+      const r = box.getBoundingClientRect(), vh = innerHeight;
+      const n = Math.round(clamp01((vh * 0.85 - r.top) / (vh * 0.4 + r.height)) * ws.length);
+      if (n === lit) return;
+      lit = n; ws.forEach((w, i) => w.classList.toggle('is-on', i < n));
+    });
+  }
+
+  /* linha 1000Medic: no computador a seção fica presa e a fila de cartões anda de lado com a rolagem */
+  const hs = $('.hs');
+  if (hs) {
+    const pin = $('.hs__pin', hs), view = $('.hs__view', hs), track = $('.hs__track', hs), bar = $('.hs__prog i', hs);
+    let on = false, max = 0;
+    setups.push(() => {
+      hs.classList.remove('is-pin'); hs.style.height = ''; track.style.transform = '';
+      on = false;
+      if (reduce || innerWidth <= 900) return;
+      hs.classList.add('is-pin');
+      max = track.offsetWidth - view.clientWidth;
+      on = max > 0 && pin.scrollHeight <= pin.clientHeight + 2;
+      if (on) hs.style.height = innerHeight + max + 'px'; else hs.classList.remove('is-pin');
+    });
+    const move = () => {
+      let p;
+      if (on) {
+        p = clamp01(-hs.getBoundingClientRect().top / max);
+        track.style.transform = 'translate3d(' + (-p * max).toFixed(1) + 'px,0,0)';
+      } else {
+        const m = view.scrollWidth - view.clientWidth;
+        p = m > 0 ? view.scrollLeft / m : 0;
+      }
+      if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    };
+    fx.push(move);
+    view.addEventListener('scroll', () => { if (!on) move(); }, { passive: true });
+    /* teclado: o cartão que recebe o foco entra na tela */
+    track.addEventListener('focusin', (e) => {
+      const c = e.target.closest('.hcard');
+      if (!on || !c) return;
+      const x = Math.min(max, Math.max(0, c.offsetLeft - (view.clientWidth - c.offsetWidth) / 2));
+      scrollTo({ top: hs.getBoundingClientRect().top + scrollY + x, behavior: 'auto' });
+    });
+  }
+
+  if (fx.length) {
+    let queued = false, lw = innerWidth, lh = innerHeight, rt;
+    const frame = () => { queued = false; fx.forEach((f) => f()); };
+    const setup = () => { setups.forEach((s) => s()); frame(); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(frame); } }, { passive: true });
+    /* refaz as medidas quando a janela muda de verdade (e não só quando a barra do navegador do celular some) */
+    addEventListener('resize', () => {
+      if (innerWidth === lw && Math.abs(innerHeight - lh) < 120) return;
+      lw = innerWidth; lh = innerHeight; clearTimeout(rt); rt = setTimeout(setup, 120);
+    });
+    addEventListener('load', setup);
+    setup();
   }
 
   /* revelação ao rolar (uma vez) */

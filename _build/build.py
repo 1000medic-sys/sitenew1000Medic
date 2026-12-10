@@ -186,6 +186,15 @@ def pcard(slug):
     return (f'<a class="pcard" href="{u("/produto/" + slug)}"><div class="pcard__img">{MADE if slug in OWN_MADE else ""}{img_tag(ci, alt) if ci else ""}</div>'
             f'<div class="pcard__body"><span class="pcard__brand">{esc(p.get("brand_name", ""))}</span><span class="pcard__name">{esc(p["name"])}</span>'
             f'<span class="pcard__cat">{esc(p["category_name"])}</span></div></a>')
+def hcard(slug):
+    """cartão grande da linha 1000Medic na home (passa de lado com a rolagem)"""
+    p = P[slug]; s, b = card_info(slug, 640), card_info(slug, 1000)
+    alt = p.get('card_alt') or p['name']
+    img = (f'<img src="{a(s[0])}" srcset="{a(s[0])} {s[1]}w, {a(b[0])} {b[1]}w" sizes="(min-width: 900px) 360px, 70vw" '
+           f'width="{b[1]}" height="{b[2]}" alt="{esc(alt)}" loading="lazy" decoding="async">')
+    return (f'<a class="hcard" href="{u("/produto/" + slug)}"><div class="hcard__top">{MADE if slug in OWN_MADE else ""}<span class="hcard__cat">{esc(p["category_name"])}</span></div>'
+            f'<div class="hcard__img">{img}</div>'
+            f'<div class="hcard__b"><span class="hcard__name">{esc(p["name"]).replace("Raio-X", "<span class=\"nw\">Raio-X</span>")}</span><span class="hcard__go">Ver produto {I["arr"]}</span></div></a>')
 
 # ------------------------------------------------------------------ head / header / footer
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">'
@@ -389,6 +398,12 @@ def split_words(text):
     """título que sobe palavra por palavra na entrada (sem JS)"""
     return ' '.join(f'<span class="w"><span style="--i:{i}">{esc(w)}</span></span>' for i, w in enumerate(text.split()))
 
+# frase da home que acende palavra por palavra com a rolagem (propósito e missão, da cultura organizacional)
+SAY = 'Entregamos soluções que ajudam a *salvar *vidas. Nossa missão é oferecer soluções inteligentes, que impactam na vida das pessoas no cuidado com a saúde.'
+def say_words(text):
+    """palavra marcada com * fica azul quando acende"""
+    return ' '.join(f'<span class="sw sw--b">{esc(w[1:])}</span>' if w.startswith('*') else f'<span class="sw">{esc(w)}</span>' for w in text.split())
+
 def cover_media(desk, mob, alt, pos='60% 50%', pos_m='55% 50%'):
     d, d9, m, m9 = inst(desk), inst(desk, False), inst(mob), inst(mob, False)
     return (f'<div class="cover__media" style="--pos:{pos};--pos-m:{pos_m}"><picture>'
@@ -420,11 +435,17 @@ def home():
     rest = [x for x in L.get('/marcas/1000medic', {}).get('products', []) if x in P and x not in OWN_MADE]
     rest_names = [P[x]['name'] for x in rest]
     rest_txt = (', '.join(rest_names[:-1]) + ' e ' + rest_names[-1]) if len(rest_names) > 1 else ''.join(rest_names)
-    line_cards = ''.join(pcard(x) for x in own)
+    n_marca = len(L.get('/marcas/1000medic', {}).get('products', []))
+    line_cards = ''.join(hcard(x) for x in own)
     if rest:
-        line_cards += (f'<a class="pcard pcard--more" href="{u("/marcas/1000medic")}"><div class="pcard__body">'
-                       f'<span class="pcard__brand">Também com a marca 1000Medic</span><span class="pcard__name">{esc(rest_txt)}</span>'
-                       f'<span class="pcard__cat">{len(rest)} {"produto" if len(rest) == 1 else "produtos"}</span></div></a>')
+        line_cards += (f'<a class="hcard hcard--more" href="{u("/marcas/1000medic")}"><div class="hcard__b">'
+                       f'<p class="eyebrow">Também com a marca 1000Medic</p><span class="hcard__name">{esc(rest_txt)}</span>'
+                       f'<span class="hcard__go">Ver os {n_marca} produtos da marca {I["arr"]}</span></div></a>')
+    # fabricação contada com a rolagem: a foto ao lado troca a cada ano e a linha se desenha
+    fab_pins = ''.join(tl_img(k, pin=True) for k in dict.fromkeys(k for x in FAB_TL for k in x[3]))
+    fab_bar = ''.join(f'<li><a href="#fab-{y.lower()}" data-year="{y}">{y}</a></li>' for y, *_ in FAB_TL)
+    fab_steps = ''.join(f'<li class="tl__step" id="fab-{y.lower()}" data-year="{y}" data-img="{" ".join(ims)}">{tl_m(y, ims)}<p class="y">{y}</p><h3>{t}</h3>'
+                        + (f'<p>{txt}</p>' if txt else '') + '</li>' for y, t, txt, ims in FAB_TL)
     # marcas em carrossel (2GV)
     logos = []
     for slug, name, ps in BRANDS:
@@ -435,13 +456,13 @@ def home():
     for bp in D['blog']['index'][:3]:
         bi = blog_img(bp['img'])
         posts += f'<a class="post" href="{u("/blog/" + bp["slug"])}"><div class="post__img">{img_tag(bi, "")}</div><div class="post__b"><time>{esc(bp["date"])}</time><b>{esc(bp["title"])}</b></div></a>'
-    n_marca = len(L.get('/marcas/1000medic', {}).get('products', []))
     svc = [('wrench', 'Instalação e manutenção', 'Entregamos, instalamos e mantemos os equipamentos adquiridos pelos nossos clientes.'),
            ('cap', 'Aplicação e treinamentos', 'Treinamentos online e presenciais para operar os produtos com segurança.'),
            ('headset', 'Suporte técnico', 'Equipe especializada que cuida dos seus equipamentos de forma eficaz e ágil.'),
            ('shield', 'Trocas e garantia', 'Abra um chamado e a equipe orienta todo o processo de troca ou garantia.')]
     path = ''.join(f'<li><span class="path__dot" style="--i:{i}">{I[ic]}</span><div><b>{t}</b><p>{d}</p></div></li>' for i, (ic, t, d) in enumerate(svc))
     return f'''
+<div class="cover-pin">
 <section class="cover" data-enter>
  {cover_media('fachada-matriz', 'fachada-vertical-2', 'Fábrica e matriz da 1000Medic em Pato Branco, Paraná, com o letreiro da marca na fachada', '62% 50%', '62% 60%')}
  <div class="wrap cover__in">
@@ -453,6 +474,14 @@ def home():
  <div class="wrap cover__facts en" style="--d:.85s"><span><b>{N_PROD} produtos</b> em {N_CATS} categorias</span><span><b>{len(BRANDS)} marcas</b> incluindo a nossa</span><span><b>3 unidades</b> no PR, SP e SC</span><span><b>Assistência técnica</b> própria</span></div>
  {seal('hs')}
 </section>
+</div>
+
+<section class="say" aria-labelledby="say-t">
+ <div class="wrap">
+  <p class="eyebrow" id="say-t">Propósito e missão</p>
+  <p class="say__txt">{say_words(SAY)}</p>
+ </div>
+</section>
 
 <section class="sec showcase" id="catalogo">
  <div class="wrap">
@@ -462,31 +491,21 @@ def home():
  </div>
 </section>
 
-<section class="sec sec--soft" id="linha-1000medic">
- <div class="wrap">
-  <div class="sec__head sec__head--center"><p class="eyebrow">Linha própria</p><h2>Produtos com a marca <span class="grad">1000Medic</span></h2><p class="lede">{n_marca} produtos com a nossa marca. Todas as injetoras de contraste e todos os aparelhos de raio-X da linha são fabricados por nós, em Pato Branco (PR).</p></div>
-  <div class="grid-p grid-p--4">{line_cards}</div>
+<section class="hs" id="linha-1000medic" aria-labelledby="hs-t">
+ <div class="hs__pin">
+  <div class="wrap sec__head hs__head"><div><p class="eyebrow">Linha própria</p><h2 id="hs-t">Produtos com a marca <span class="grad">1000Medic</span></h2></div><p class="lede">{n_marca} produtos com a nossa marca. Todas as injetoras de contraste e todos os aparelhos de raio-X da linha são fabricados por nós, em Pato Branco (PR).</p></div>
+  <div class="hs__view"><div class="hs__track">{line_cards}</div></div>
+  <div class="wrap hs__foot"><span class="hs__prog" aria-hidden="true"><i></i></span><a class="more" href="{u('/marcas/1000medic')}">Ver todos os produtos da marca {I['right']}</a></div>
  </div>
 </section>
 
-<section class="sec" id="fabricacao">
- <div class="wrap feature">
-  <div class="feature__media"><div class="feature__main">{photo('producao-injetora', 'Injetora de contraste 1000Medic completa, com o console de comando')}</div><div class="feature__inset">{photo('raio-x-fabrica', 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco')}</div></div>
-  <div>
-   <p class="eyebrow">Fabricação própria</p>
-   <h2>Injetoras de contraste e raio-X <span class="grad">fabricados em Pato Branco</span></h2>
-   <p class="lede" style="margin-top:18px">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic saem da nossa fábrica em Pato Branco (PR).</p>
-   <ul>
-    <li><b>2018</b>Começa a fabricação do Probe Cover, protetor de sonda</li>
-    <li><b>2020</b>Fábrica própria em Pato Branco (PR)</li>
-    <li><b>2024</b>Primeiros monitores e injetoras produzidos pela 1000Medic</li>
-    <li><b>2025</b>Nova fábrica inaugurada ao lado da sede</li>
-    <li><b>Hoje</b>Toda a linha de injetoras de contraste e de raio-X da marca</li>
-   </ul>
-   <a class="btn" href="{u('/quem-somos')}">Conhecer a 1000Medic {I['arr']}</a>
-  </div>
+<section class="sec" id="fabricacao"><div class="wrap">
+ <div class="sec__head"><div><p class="eyebrow">Fabricação própria</p><h2>Injetoras de contraste e <span class="nw">raio-X</span> <span class="grad">fabricados em Pato Branco</span></h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic saem da nossa fábrica em Pato Branco (PR). <a class="more" href="{u('/quem-somos')}">Conhecer a 1000Medic {I['right']}</a></p></div>
+ <div class="tl tl--draw">
+  <div class="tl__pin"><div class="tl__media">{fab_pins}<span class="tl__year" aria-hidden="true">{FAB_TL[0][0]}</span><div class="tl__ctrl"><button type="button" class="tl__nav" data-dir="-1" aria-label="Foto anterior">{CHEV(-1)}</button><span class="tl__dots" aria-hidden="true"></span><button type="button" class="tl__nav" data-dir="1" aria-label="Próxima foto">{CHEV(1)}</button></div></div><nav aria-label="Anos da fabricação"><ol class="tl__bar">{fab_bar}</ol></nav></div>
+  <ol class="tl__steps">{fab_steps}</ol>
  </div>
-</section>
+</div></section>
 
 <section class="sec sec--blue on-dark" id="numeros">
  <div class="wrap">
@@ -750,7 +769,18 @@ TL_ALT = {
  'tl-n1012': 'Monitor multiparâmetro N1012, fabricado pela 1000Medic, visto de frente e de trás',
  'fachada-matriz': 'Nova fábrica da 1000Medic ao lado da sede, em Pato Branco',
  'tl-foton1000r': 'Aparelho de raio-X Fóton1000R Pro, fabricado pela 1000Medic',
+ 'fachada-mural-2': 'Fachada da nova fábrica da 1000Medic em Pato Branco, com o letreiro e o mural',
+ 'raio-x-fabrica': 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco',
+ 'producao-injetora': 'Injetora de contraste 1000Medic completa, com o console de comando',
 }
+# home: fabricação ano a ano (os textos vêm da linha do tempo de Sobre nós)
+FAB_TL = [
+ ('2018', 'Começa a fabricação do Probe Cover', 'Fomos pioneiros na fabricação do Probe Cover, protetor de sonda para ultrassonografia.', ('tl-probe-cover',)),
+ ('2020', 'Fábrica própria em Pato Branco (PR)', 'Inauguramos a fábrica em plena pandemia de Covid-19 e fabricamos máscaras para proteger profissionais de saúde e a população.', ('fabrica-interna',)),
+ ('2024', 'Primeiros monitores e injetoras produzidos pela 1000Medic', 'No mesmo ano começam as obras da nova fábrica.', ('tl-injetora-1000medic', 'tl-n1012')),
+ ('2025', 'Nova fábrica inaugurada ao lado da sede', '', ('fachada-mural-2',)),
+ ('Hoje', 'Toda a linha de injetoras de contraste e de raio-X da marca', 'Em 2026 começa a fabricação dos aparelhos de raio-X Fóton1000R em Pato Branco.', ('raio-x-fabrica', 'producao-injetora')),
+]
 # Produto em fundo claro: aparece inteiro (sem corte), com respiro, e o ano em azul.
 TL_FIT = {'tl-contrastes': '#fff', 'tl-injetora-2013': '#fff', 'tl-probe-cover': '#fff', 'tl-anestesia': '#fff',
           'tl-dr-invivo': '#ebebeb', 'tl-ultrassom': '#fff', 'tl-injetora-1000medic': '#fff', 'tl-n1012': '#fff', 'tl-foton1000r': '#fff'}
