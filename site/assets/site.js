@@ -181,7 +181,8 @@
     });
   }
 
-  /* frase: acende palavra por palavra entre a entrada na tela e o meio dela */
+  /* frase: começa a acender quando o topo dela entra na tela (90% da altura) e termina
+     quando o centro dela chega um pouco abaixo do meio da tela (55%), antes de ela sair */
   const say = $('.say');
   if (say && !reduce) {
     const box = $('.say__txt', say), ws = $$('.sw', say);
@@ -189,7 +190,7 @@
     say.classList.add('is-live');
     fx.push(() => {
       const r = box.getBoundingClientRect(), vh = innerHeight;
-      const n = Math.round(clamp01((vh * 0.85 - r.top) / (vh * 0.4 + r.height)) * ws.length);
+      const n = Math.round(clamp01((vh * 0.9 - r.top) / (vh * 0.35 + r.height / 2)) * ws.length);
       if (n === lit) return;
       lit = n; ws.forEach((w, i) => w.classList.toggle('is-on', i < n));
     });
