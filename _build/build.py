@@ -465,13 +465,12 @@ def home():
 <div class="cover-pin">
 <section class="cover" data-enter>
  {cover_media('fachada-matriz', 'fachada-vertical-2', 'Fábrica e matriz da 1000Medic em Pato Branco, Paraná, com o letreiro da marca na fachada', '62% 50%', '62% 60%')}
- <div class="wrap cover__in">
+ <div class="wrap cover__in cover__in--end">
   <p class="cover__years en"><b data-count="23">23</b><span>anos ajudando<br>a salvar vidas</span></p>
   <h1>{split_words('Equipamentos médicos e insumos para hospitais e clínicas')}</h1>
   <p class="lede en" style="--d:.55s">Desde 2003 em Pato Branco (PR). Fabricamos injetoras de contraste, aparelhos de raio-X e monitores, distribuímos GE HealthCare, Sino MDT e Biolight e cuidamos da assistência técnica.</p>
   <div class="btns en" style="--d:.7s"><a class="btn btn--white" href="{u('/produtos')}">Ver produtos {I['arr']}</a><a class="btn btn--line-light" href="{u('/contato')}">Solicitar orçamento</a></div>
  </div>
- <div class="wrap cover__facts en" style="--d:.85s"><span><b>{N_PROD} produtos</b> em {N_CATS} categorias</span><span><b>{len(BRANDS)} marcas</b> incluindo a nossa</span><span><b>3 unidades</b> no PR, SP e SC</span><span><b>Assistência técnica</b> própria</span></div>
  {seal('hs')}
 </section>
 </div>
