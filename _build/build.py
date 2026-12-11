@@ -14,6 +14,16 @@ OUT = os.path.join(os.path.dirname(B), 'site' if MODE == 'preview' else 'site-pr
 DOMAIN = 'https://lp.1000medic.com.br'
 D = json.load(open(os.path.join(B, 'data.json'), encoding='utf-8'))
 P = D['products']; L = D['lists']; HEADS = D['heads']
+
+# Galeria: só as fotos do próprio produto. A extração do site atual pegou também as fotos da seção
+# "Na mesma categoria" (os produtos vizinhos) e, no RT12200, as fotos de outros extensores que o site
+# atual mostra na galeria (incluindo o RT12020, que não está no catálogo). As fotos valem pelo nome do
+# arquivo, que começa pelo nome do produto; abaixo, os produtos cujo arquivo tem outro nome.
+FOTO_DE = {'bomba-injetora-contraste-sinomri-bp': ('bomba-injetora-contraste-sinomri-ap-bp',),
+           'bomba-infusao-veterinaria-sn-50c6': ('bomba-infusao-veterinaria-sn-50c6vet',),
+           'extensor-de-alta-pressao': ('cap120_extensor_de_alta_pressao',)}
+for _slug, _prod in P.items():
+    _prod['images'] = [im for im in _prod['images'] if im['view'].startswith((_slug,) + FOTO_DE.get(_slug, ()))]
 TODAY = datetime.date.today().isoformat()
 WA = '5546999091114'
 # Contato desligado na versão de apresentação: formulários não enviam e WhatsApp, e-mail e
