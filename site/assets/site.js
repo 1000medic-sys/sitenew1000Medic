@@ -176,39 +176,86 @@
     });
   }
 
-  /* linha 1000Medic: no computador a seção fica presa e a fila de cartões anda de lado com a rolagem */
+  /* linha 1000Medic: no computador a seção fica presa e a fila de cartões anda de lado com a rolagem.
+     Tela baixa (zoom no navegador, notebook pequeno): o título sobe e só os cartões ficam presos.
+     Se nem assim couber, a fila vira uma faixa que se arrasta, com setas para quem usa mouse. */
   const hs = $('.hs');
   if (hs) {
     const pin = $('.hs__pin', hs), view = $('.hs__view', hs), track = $('.hs__track', hs), bar = $('.hs__prog i', hs);
-    let on = false, max = 0;
+    const prev = $('[data-hs="-1"]', hs), next = $('[data-hs="1"]', hs);
+    /* com mouse a fila anda com a rolagem em qualquer largura (zoom alto deixa a janela estreita); no toque, arrasta com o dedo */
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let on = false, max = 0, top0 = 0;
     setups.push(() => {
-      hs.classList.remove('is-pin'); hs.style.height = ''; track.style.transform = '';
-      on = false;
-      if (reduce || innerWidth <= 900) return;
-      hs.classList.add('is-pin');
-      max = track.offsetWidth - view.clientWidth;
-      on = max > 0 && pin.scrollHeight <= pin.clientHeight + 2;
-      if (on) hs.style.height = innerHeight + max + 'px'; else hs.classList.remove('is-pin');
+      hs.classList.remove('is-pin', 'is-short', 'is-free'); hs.style.height = ''; pin.style.top = ''; track.style.transform = '';
+      on = false; top0 = 0;
+      if (!reduce && (innerWidth > 900 || (fine && innerWidth > 480))) {
+        hs.classList.add('is-pin');
+        max = track.offsetWidth - view.clientWidth;
+        if (max > 0) {
+          if (pin.scrollHeight <= pin.clientHeight + 2) on = true;
+          else {
+            hs.classList.add('is-short');
+            /* presa pela base: o que fica visível embaixo do cabeçalho precisa caber os cartões inteiros */
+            if (pin.offsetHeight - view.offsetTop <= innerHeight - (hd ? hd.offsetHeight : 0)) {
+              on = true; top0 = Math.min(0, innerHeight - pin.offsetHeight); pin.style.top = top0 + 'px';
+            }
+          }
+        }
+        if (on) hs.style.height = pin.offsetHeight + max + 'px';
+        else hs.classList.remove('is-pin', 'is-short');
+      }
+      if (!on) hs.classList.add('is-free');
     });
     const move = () => {
-      let p;
+      let p, m = 0;
       if (on) {
-        p = clamp01(-hs.getBoundingClientRect().top / max);
+        p = clamp01((top0 - hs.getBoundingClientRect().top) / max);
         track.style.transform = 'translate3d(' + (-p * max).toFixed(1) + 'px,0,0)';
       } else {
-        const m = view.scrollWidth - view.clientWidth;
+        m = view.scrollWidth - view.clientWidth;
         p = m > 0 ? view.scrollLeft / m : 0;
+        if (prev) { prev.disabled = view.scrollLeft < 4; next.disabled = view.scrollLeft > m - 4; }
       }
       if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     };
     fx.push(move);
     view.addEventListener('scroll', () => { if (!on) move(); }, { passive: true });
+    /* setas: um cartão por clique */
+    hs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hs]');
+      if (!b) return;
+      const c = $('.hcard', track), d = +b.dataset.hs * (c ? c.offsetWidth + 16 : view.clientWidth * 0.8);
+      if (on) scrollBy({ top: d, behavior: reduce ? 'auto' : 'smooth' });
+      else view.scrollBy({ left: d, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    /* faixa solta com mouse: arrastar os cartões para o lado (sem abrir o produto ao soltar) */
+    if (fine) {
+      let down = false, drag = false, sx = 0, sl = 0;
+      view.addEventListener('pointerdown', (e) => {
+        if (on || e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; drag = false; sx = e.clientX; sl = view.scrollLeft;
+      });
+      addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - sx;
+        if (!drag && Math.abs(dx) > 6) { drag = true; hs.classList.add('is-drag'); }
+        if (drag) view.scrollLeft = sl - dx;
+      });
+      addEventListener('pointerup', () => {
+        if (!down) return;
+        down = false;
+        if (drag) { hs.classList.remove('is-drag'); setTimeout(() => { drag = false; }, 0); }
+      });
+      view.addEventListener('click', (e) => { if (drag) { e.preventDefault(); e.stopPropagation(); } }, true);
+      view.addEventListener('dragstart', (e) => e.preventDefault());
+    }
     /* teclado: o cartão que recebe o foco entra na tela */
     track.addEventListener('focusin', (e) => {
       const c = e.target.closest('.hcard');
       if (!on || !c) return;
       const x = Math.min(max, Math.max(0, c.offsetLeft - (view.clientWidth - c.offsetWidth) / 2));
-      scrollTo({ top: hs.getBoundingClientRect().top + scrollY + x, behavior: 'auto' });
+      scrollTo({ top: hs.getBoundingClientRect().top + scrollY - top0 + x, behavior: 'auto' });
     });
   }
 

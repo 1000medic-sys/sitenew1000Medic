@@ -31,7 +31,56 @@ WA = '5546999091114'
 CONTATO_ATIVO = False
 OFF_TIP = 'Desativado nesta versão de apresentação'
 
-esc = lambda s: H.escape(str(s or ''), quote=True)
+# Títulos e descrições do site atual que chegaram cortados no meio da palavra, com "…" ou com
+# palavra solta no fim ("Confiabilidade e"). Aqui vão completos, com as mesmas palavras-chave.
+SEO_TITLE = {
+ '/especialidade/anestesia-e-ventilacao': 'Anestesia e Ventilação: aparelhos de anestesia e capnografia',
+ '/especialidade/hemodinamica-e-angiografia': 'Hemodinâmica e Angiografia: injetoras, seringas e extensores',
+ '/especialidade/imagem-e-diagnostico': 'Imagem e Diagnóstico: injetoras, contrastes e ultrassom',
+ '/especialidade/nutricao-e-terapia-enteral': 'Nutrição e Terapia Enteral: bomba de infusão | 1000Medic',
+ '/especialidade/terapia-intensiva-e-monitorizacao': 'Terapia Intensiva e Monitorização: monitores e bombas',
+ '/operacao/clinicas-de-imagem-e-radiologia': 'Clínicas de Imagem e Radiologia: injetoras e contrastes',
+ '/operacao/consultorios-e-clinicas-medicas': 'Consultórios e Clínicas Médicas: monitores multiparâmetros',
+ '/operacao/utis-e-terapia-intensiva': 'UTIs e Terapia Intensiva: monitores, bombas e capnografia',
+ '/marcas/1000medic': 'Produtos da marca 1000Medic com assistência técnica',
+ '/marcas/ge-healthcare': 'Produtos GE HealthCare com distribuição | 1000Medic',
+ '/produto/monitor-multiparametro-n1012': 'Monitor Multiparâmetro N1012 | 1000Medic',
+ '/produto/protetor-auricular': 'Protetor Auricular 1000Medic: proteção auditiva confortável',
+ '/produto/sensor-de-capnografia-mainstream': 'Sensor de Capnografia Mainstream para EtCO₂ | 1000Medic',
+ '/produto/seringa-angiografica-injetora-de-contrastes-tomografia': 'Seringa Angiográfica para Tomografia Sino MDT | 1000Medic',
+ '/produto/seringa-angiografica-para-ressonancia-rm': 'Seringa Angiográfica RM Sino MDT para injetoras | 1000Medic',
+ '/blog/a-importancia-da-bomba-injetora-de-contraste-em-exames-de-diagnostico-por-imagem': 'A Importância da Bomba Injetora de Contraste em Exames de Imagem',
+ '/blog/ciclo-de-vida-dos-equipamentos-medicos-guia-completo-para-clinicas-e-hospitais': 'Ciclo de Vida dos Equipamentos Médicos: Guia para Clínicas',
+ '/blog/como-as-bombas-de-infusao-aumentam-o-padrao-de-cuidados-ao-paciente': 'Como as Bombas de Infusão aumentam o padrão de cuidados ao paciente',
+ '/blog/como-economizar-contraste-em-exames-de-tomografia-e-ressonancia': 'Como Economizar Contraste em Exames de Tomografia e Ressonância',
+ '/blog/como-escolher-o-monitor-multiparametrico-ideal-para-sua-clinica': 'Como Escolher o Monitor Multiparamétrico Ideal para Sua Clínica',
+ '/blog/comodato-de-bombas-injetoras-de-contraste-como-funciona-e-seus-beneficios': 'Comodato de bombas injetoras de contraste: como funciona',
+ '/blog/planejamento-de-compras-hospitalares-2026': 'Planejamento de compras hospitalares 2026: como reduzir custos',
+ '/blog/tendencias-em-tecnologia-medica-para-2026': 'Tendências em tecnologia médica para 2026 | 1000Medic',
+}
+SEO_DESC = {
+ '/especialidade/imagem-e-diagnostico': 'Injetoras de contraste, ultrassons, contrastes, seringas, extensores e filmes para radiologia, tomografia, ressonância e hemodinâmica.',
+ '/operacao/hospitais': 'Aparelhos de anestesia, monitores, capnografia e bombas de infusão para hospitais, com instalação, suporte técnico e treinamentos da 1000Medic.',
+ '/produtos': 'Catálogo 1000Medic: injetoras de contraste, contrastes, seringas, extensores, monitores, anestesia, bombas de infusão, ultrassom, raio-X e EPI.',
+ '/produto/aparelho-de-ultrassom-apogee-6300': 'Ultrassom Apogee 6300 da SIUI com monitor de 23", tela touch de 13,3", cinco conectores de sonda, plataforma Realview e cardíaco especializado.',
+}
+# Categorias sem produto publicado: saem do Google e levam o visitante à categoria mais próxima.
+EMPTY_TO = {'monitores-medicos': '/produtos/monitores-multiparametros', 'impressoras': '/produtos/filmes-radiologicos', 'materiais-hospitalares': '/produtos'}
+# Título da seção "outros produtos" na página de produto, por categoria.
+OUTROS = {'injetoras-de-contraste': 'Outras injetoras de contraste', 'monitores-multiparametros': 'Outros monitores multiparâmetros',
+          'aparelho-de-anestesia': 'Outros aparelhos de anestesia', 'bomba-de-infusao': 'Outras bombas de infusão',
+          'ultrassom': 'Outros aparelhos de ultrassom', 'caixa-aquecedora': 'Outras caixas aquecedoras', 'raio-x': 'Outros aparelhos de raio-X',
+          'capnografias': 'Outros sensores de capnografia', 'contrastes': 'Outros contrastes', 'extensores': 'Outros extensores',
+          'seringas': 'Outras seringas angiográficas', 'protetor-de-sonda': 'Outros protetores de sonda', 'epi': 'Outros EPIs',
+          'filmes-radiologicos': 'Outros filmes radiológicos'}
+# especialidades e operações: a descrição do site atual para no meio da palavra; usa a frase de abertura da página
+for _path, _d in L.items():
+    _desc = (HEADS.get(_path, {}).get('description') or '').strip()
+    if _d['kind'] in ('especialidade', 'operacao') and _path not in SEO_DESC and not re.search(r'[.!?]$', _desc):
+        _s = ' Orçamento e assistência técnica com a 1000Medic.'
+        SEO_DESC[_path] = _d['intro'] + (_s if len(_d['intro'] + _s) <= 158 else '')
+
+esc =lambda s: H.escape(str(s or ''), quote=True)
 
 # ------------------------------------------------------------------ caminhos
 def file_of(path):
@@ -194,36 +243,48 @@ def card_info(slug, size=640):
     p = P[slug]
     src = p.get('card_img') or (p['images'][0]['src'] if p['images'] else None)
     return prod_img(src, size) if src else None
+def card_alt(p):
+    """produto da própria marca não é "distribuído pela 1000Medic" (texto do site atual)"""
+    alt = p.get('card_alt') or p['name']
+    return alt.replace(' — produto distribuído pela 1000Medic', '') if p.get('brand_slug') == '1000medic' else alt
 def pcard(slug):
     p = P[slug]; ci = card_info(slug)
-    alt = p.get('card_alt') or p['name']
+    alt = card_alt(p)
     return (f'<a class="pcard" href="{u("/produto/" + slug)}"><div class="pcard__img">{MADE if slug in OWN_MADE else ""}{img_tag(ci, alt) if ci else ""}</div>'
             f'<div class="pcard__body"><span class="pcard__brand">{esc(p.get("brand_name", ""))}</span><span class="pcard__name">{esc(p["name"])}</span>'
             f'<span class="pcard__cat">{esc(p["category_name"])}</span></div></a>')
 def hcard(slug):
     """cartão grande da linha 1000Medic na home (passa de lado com a rolagem)"""
     p = P[slug]; s, b = card_info(slug, 640), card_info(slug, 1000)
-    alt = p.get('card_alt') or p['name']
+    alt = card_alt(p)
     img = (f'<img src="{a(s[0])}" srcset="{a(s[0])} {s[1]}w, {a(b[0])} {b[1]}w" sizes="(min-width: 900px) 360px, 70vw" '
            f'width="{b[1]}" height="{b[2]}" alt="{esc(alt)}" loading="lazy" decoding="async">')
     return (f'<a class="hcard" href="{u("/produto/" + slug)}"><div class="hcard__top">{MADE if slug in OWN_MADE else ""}<span class="hcard__cat">{esc(p["category_name"])}</span></div>'
             f'<div class="hcard__img">{img}</div>'
-            f'<div class="hcard__b"><span class="hcard__name">{esc(p["name"]).replace("Raio-X", "<span class=\"nw\">Raio-X</span>")}</span><span class="hcard__go">Ver produto {I["arr"]}</span></div></a>')
+            f'<div class="hcard__b"><span class="hcard__name">{esc(p["name"])}</span><span class="hcard__go">Ver produto {I["arr"]}</span></div></a>')
 
 # ------------------------------------------------------------------ head / header / footer
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">'
 
-def head(path, title=None, desc=None, jsonld=None, extra=''):
+def head(path, title=None, desc=None, jsonld=None, extra='', robots=None, refresh=None):
     h = HEADS.get(path, {})
-    title = title or h.get('title') or '1000Medic'
-    desc = desc or h.get('description') or ''
+    old_t, old_d = h.get('title') or '', h.get('description') or ''
+    title = title or SEO_TITLE.get(path) or h.get('title') or '1000Medic'
+    desc = desc or SEO_DESC.get(path) or h.get('description') or ''
     canon = DOMAIN + (path if path != '/' else '/')
-    og_t = h.get('og_title') or title; og_d = h.get('og_description') or desc
+    og_t = title if path in SEO_TITLE else (h.get('og_title') or title)
+    og_d = desc if path in SEO_DESC else (h.get('og_description') or desc)
     og_img = h.get('og_image') or DOMAIN + '/share/logo.jpg'
-    lds = jsonld if jsonld is not None else h.get('jsonld', [])
+    lds = list(jsonld if jsonld is not None else h.get('jsonld', []))
+    # o JSON-LD do site atual repete o título e a descrição cortados: troca pelos completos
+    for old, new in ((old_t, title if path in SEO_TITLE else None), (old_d, desc if path in SEO_DESC else None)):
+        if old and new:
+            for enc in (json.dumps(old, ensure_ascii=False)[1:-1], json.dumps(old)[1:-1]):
+                lds = [x.replace(enc, json.dumps(new, ensure_ascii=False)[1:-1]) for x in lds]
     ld = ''.join(f'<script type="application/ld+json">{x}</script>' for x in lds)
+    if refresh: extra += f'<meta http-equiv="refresh" content="0; url={esc(refresh)}">'
     # a versão de apresentação (site/, publicada no GitHub Pages) fica fora do Google; só a de produção é indexada
-    robots = 'noindex, nofollow' if MODE == 'preview' else h.get('robots')
+    robots = 'noindex, nofollow' if MODE == 'preview' else (robots or h.get('robots'))
     return f'''<!DOCTYPE html>
 <html lang="pt-BR" data-root="{root_prefix()}">
 <head>
@@ -377,7 +438,8 @@ def lead_form(kind='orcamento', product=''):
               + field('telefone', 'Telefone ou WhatsApp', 'tel', err='Escreva um telefone com DDD.', auto='tel') + field('email', 'E-mail', 'email', err='Escreva um e-mail válido, como nome@hospital.com.br.', auto='email')
               + field('cidade', 'Cidade e estado', err='Escreva cidade e estado.', auto='address-level2') + field('produto', 'Produto de interesse', value=product, req=False)
               + field('mensagem', 'Mensagem', 'textarea', req=False, full=True))
-    return f'''<div class="form"><h3>{title}</h3><p>{intro}</p>
+    off = '' if CONTATO_ATIVO else '<p class="form__off">Versão de apresentação: o envio deste formulário está desligado.</p>'
+    return f'''<div class="form"><h3>{title}</h3><p>{intro}</p>{off}
 <form data-lead="{esc(lead)}" novalidate><div class="fields">{fs}</div>
 <div class="form__foot"><small>Usamos seus dados só para este atendimento. <a class="link" href="{u('/politica-privacidade')}">Política de privacidade</a></small><button class="btn" type="submit">{btn} {I['arr']}</button></div></form>
 <div class="form__ok" role="status" aria-live="polite"></div></div>'''
@@ -403,13 +465,34 @@ def sem_contato(html):
     def off(m):
         tag = re.sub(r'\s(?:href|target|rel)="[^"]*"', '', m.group(0))
         return tag[:-1] + f' aria-disabled="true" data-off title="{OFF_TIP}">'
+    # o botão flutuante do WhatsApp não faz nada nesta versão e cobre conteúdo no celular: sai da página
+    html = re.sub(r'<a class="wa-float"[^>]*>.*?</a>\n?', '', html, flags=re.S)
     html = re.sub(r'<a\b[^>]*\shref="(?:https://wa\.me/|mailto:|tel:)[^"]*"[^>]*>', off, html)
     return html.replace('<form data-lead=', '<form data-off data-lead=')
+
+# Palavra com hífen (raio-X, SinoPower-D, SN-A2T, telefones) não quebra no hífen, e "Sino MDT" não se
+# separa. Só no texto visível: fora de atributos, <head>, <script>, <svg>, <option> e <textarea>.
+NB_SKIP = ('head', 'script', 'style', 'title', 'textarea', 'option', 'svg')
+NB_TOKEN = re.compile(r'(?<![\w&#;-])([0-9A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[0-9A-Za-zÀ-ÖØ-öø-ÿ]+)+)(?![\w-])')
+def nobreak(html):
+    out = []; skip = 0
+    for part in re.split(r'(<[^>]*>)', html):
+        if part.startswith('<'):
+            m = re.match(r'<(/?)([a-zA-Z][a-zA-Z0-9]*)', part)
+            if m and m.group(2).lower() in NB_SKIP and not part.endswith('/>'):
+                skip = max(0, skip - 1) if m.group(1) else skip + 1
+            out.append(part)
+        elif skip or not part.strip():
+            out.append(part)
+        else:
+            t = NB_TOKEN.sub(lambda m: f'<span class="nw">{m.group(1)}</span>' if len(m.group(1)) <= 24 else m.group(1), part)
+            out.append(t.replace('Sino MDT', 'Sino MDT').replace('Pato Branco (', 'Pato Branco ('))
+    return ''.join(out)
 
 def write(path, html):
     fn = os.path.join(OUT, file_of(path))
     os.makedirs(os.path.dirname(fn), exist_ok=True)
-    open(fn, 'w', encoding='utf-8').write(sem_contato(html))
+    open(fn, 'w', encoding='utf-8').write(nobreak(sem_contato(html)))
 
 RV = ('sec__head', 'grid-p', 'posts', 'gallery3', 'units', 'mvv', 'values', 'tiles', 'feature', 'nums', 'band', 'list-close', 'story', 'duo', 'trio', 'team', 'brands', 'svc__list', 'close', 'spec', 'pp-split')
 def page(path, body, active='', **kw):
@@ -514,14 +597,14 @@ def home():
 
 <section class="hs" id="linha-1000medic" aria-labelledby="hs-t">
  <div class="hs__pin">
-  <div class="wrap sec__head hs__head"><div><p class="eyebrow">Linha própria</p><h2 id="hs-t">Produtos com a marca <span class="grad">1000Medic</span></h2></div><p class="lede">{n_marca} produtos com a nossa marca. Todas as injetoras de contraste e todos os aparelhos de raio-X da linha são fabricados por nós, em Pato Branco (PR).</p></div>
+  <div class="wrap sec__head hs__head"><div><p class="eyebrow">Linha própria</p><h2 id="hs-t">Produtos com a marca <span class="grad">1000Medic</span></h2></div><p class="lede">{n_marca} produtos com a nossa marca: injetoras de contraste, aparelhos de raio-X, monitor multiparâmetro, extensor de alta pressão e protetores de sonda e auricular.</p></div>
   <div class="hs__view"><div class="hs__track">{line_cards}</div></div>
-  <div class="wrap hs__foot"><span class="hs__prog" aria-hidden="true"><i></i></span><a class="more" href="{u('/marcas/1000medic')}">Ver todos os produtos da marca {I['right']}</a></div>
+  <div class="wrap hs__foot"><div class="hs__ctl"><span class="hs__prog" aria-hidden="true"><i></i></span><div class="hs__nav"><button type="button" data-hs="-1" aria-label="Produtos anteriores">{I['left']}</button><button type="button" data-hs="1" aria-label="Próximos produtos">{I['right']}</button></div></div></div>
  </div>
 </section>
 
 <section class="sec" id="fabricacao"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Fabricação própria</p><h2>Injetoras de contraste e <span class="nw">raio-X</span> <span class="grad">fabricados em Pato Branco</span></h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic saem da nossa fábrica em Pato Branco (PR). <a class="more" href="{u('/quem-somos')}">Conhecer a 1000Medic {I['right']}</a></p></div>
+ <div class="sec__head"><div><p class="eyebrow">Fabricação própria</p><h2>Injetoras de contraste e <span class="nw">raio-X</span> <span class="grad">fabricados em Pato Branco</span></h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic saem da nossa fábrica. Veja como a produção começou, ano a ano. <a class="more" href="{u('/quem-somos')}">Conhecer a 1000Medic {I['right']}</a></p></div>
  <div class="tl tl--draw">
   <div class="tl__pin"><div class="tl__media">{fab_pins}<span class="tl__year" aria-hidden="true">{FAB_TL[0][0]}</span><div class="tl__ctrl"><button type="button" class="tl__nav" data-dir="-1" aria-label="Foto anterior">{CHEV(-1)}</button><span class="tl__dots" aria-hidden="true"></span><button type="button" class="tl__nav" data-dir="1" aria-label="Próxima foto">{CHEV(1)}</button></div></div><nav aria-label="Anos da fabricação"><ol class="tl__bar">{fab_bar}</ol></nav></div>
   <ol class="tl__steps">{fab_steps}</ol>
@@ -555,7 +638,7 @@ def home():
 
 <section class="sec sec--soft" id="marcas">
  <div class="wrap">
-  <div class="sec__head"><div><p class="eyebrow">Marcas</p><h2>Nove marcas no catálogo, incluindo a nossa</h2></div><p class="lede">GE HealthCare, Sino MDT, Northern Meditec, SIUI, Biolight, AGFA HealthCare, GaBmed, FANEM e a linha 1000Medic. <a class="more" href="{u('/marcas')}">Ver todas as marcas {I['right']}</a></p></div>
+  <div class="sec__head"><div><p class="eyebrow">Marcas</p><h2>Marcas do catálogo</h2></div><p class="lede">GE HealthCare, Sino MDT, Northern Meditec, SIUI, Biolight, AGFA HealthCare, GaBmed e FANEM, além da nossa linha 1000Medic. <a class="more" href="{u('/marcas')}">Ver todas as marcas {I['right']}</a></p></div>
  </div>
  {marquee(logos, 'logos', 'Marcas do catálogo')}
 </section>
@@ -583,7 +666,14 @@ def product(slug):
     p = P[slug]
     imgs = [prod_img(im['src'], 1000) for im in p['images']] or ([card_info(slug, 1000)] if card_info(slug) else [])
     thumbs = [prod_img(im['src'], 240) for im in p['images']] or imgs
-    views = [im['view'].replace(slug, '').replace('-', ' ').strip() for im in p['images']] or ['']
+    # vista da foto a partir do nome do arquivo (frente, lateral...), sem o nome do produto nem palavras de arquivo
+    def view_of(v):
+        for pre in (slug,) + FOTO_DE.get(slug, ()): v = v.replace(pre, '')
+        w = [x for x in re.split(r'[-_\s]+', v) if x and x not in ('vitrine', 'recorte', 'vet') and not re.match(r'^\d+(cm|psi)$', x)]
+        v = ' '.join(w)
+        for a_, b_ in (('frente verso', 'frente e verso'), ('frente tras', 'frente e trás'), ('cabecote', 'cabeçote')): v = v.replace(a_, b_)
+        return v
+    views = [view_of(im['view']) for im in p['images']] or ['']
     def alt_of(i):
         v = views[i] if i < len(views) else ''
         return p['name'] + (f' — {v}' if v and v != p['name'].lower() else '')
@@ -610,6 +700,8 @@ def product(slug):
         return kicker, out
     vis = p.get('visao') or {'h2': '', 'blocks': []}
     vk, vhtml = render_blocks(vis['blocks'])
+    vk = re.sub(r'^Para que serve (d)(a|o)s ', lambda m: f'Para que servem {m.group(2)}s ', vk)
+    vk = re.sub(r'^Para que serve d(a|o) ', r'Para que serve \1 ', vk)
     side = imgs[2] if len(imgs) > 2 else (imgs[1] if len(imgs) > 1 else (imgs[0] if imgs else None))
     side_alt = alt_of(2 if len(imgs) > 2 else (1 if len(imgs) > 1 else 0))
     visao = f'''<section class="pp-sec" id="visao"><div class="wrap pp-split">
@@ -661,8 +753,10 @@ def product(slug):
     if len(rel) < 3 and p.get('brand_slug'):
         rel += [s for s in L.get('/marcas/' + p['brand_slug'], {}).get('products', []) if s != slug and s not in rel and s in P]
     rel = rel[:3]
+    same = all(P[s]['category_slug'] == p['category_slug'] for s in rel)
+    rel_t = OUTROS.get(p['category_slug'], 'Produtos relacionados') if same else 'Produtos relacionados'
     related = f'''<section class="pp-sec sec--sky"><div class="wrap">
- <div class="sec__head"><h2>Outros produtos de {esc(p['category_name'].lower())}</h2><p class="lede"><a class="link" href="{u('/produtos/' + p['category_slug'])}">Ver a categoria completa</a></p></div>
+ <div class="sec__head"><h2>{esc(rel_t)}</h2><p class="lede"><a class="link" href="{u('/produtos/' + p['category_slug'])}">Ver a categoria completa</a></p></div>
  <div class="grid-p">{''.join(pcard(s) for s in rel)}</div></div></section>''' if rel else ''
     is_eq = p['category_slug'] in [c['slug'] for c in GROUPS['Equipamentos médicos']]
     band_txt = ('A assistência técnica da 1000Medic instala o equipamento, faz a manutenção e treina sua equipe para operar com segurança.' if is_eq
@@ -715,7 +809,12 @@ def list_page(path):
         cr = [('Início', '/'), (eyebrow, None), (title, None)]
         same = [(k.split('/')[-1], v['heading']) for k, v in L.items() if v['kind'] == kind]
         sibl = ''.join(f'<a class="chip" href="{u("/" + kind + "/" + s)}"{" aria-current=\"page\"" if s == slug else ""}>{esc(nm)}</a>' for s, nm in same)
-    grid = f'<div class="grid-p">{"".join(pcard(s) for s in ps)}</div>' if ps else f'<div class="empty"><p>Ainda não há produtos publicados nesta categoria.</p><a class="btn" href="{u("/contato")}">Falar com um consultor</a></div>'
+    if ps:
+        grid = f'<div class="grid-p">{"".join(pcard(s) for s in ps)}</div>'
+    else:
+        # categoria vazia: a página redireciona (ver build) e, se o navegador não seguir, mostra o caminho
+        to = EMPTY_TO.get(slug, '/produtos'); to_name = CAT_NAME.get(to.split('/')[-1], 'Catálogo completo') if to != '/produtos' else 'Catálogo completo'
+        grid = f'<div class="empty"><p>Os produtos desta linha estão em {esc(to_name)}.</p><a class="btn" href="{u(to)}">Ver {esc(to_name.lower() if to != "/produtos" else "o catálogo completo")}</a></div>'
     sec_title = d.get('section_title') or 'Produtos'
     sec_title = re.sub(r'^(\d+) produtos indicados para', r'\1 produtos indicados para', sec_title)
     closing = d.get('closing_html', '')
@@ -800,7 +899,7 @@ FAB_TL = [
  ('2020', 'Fábrica própria em Pato Branco (PR)', 'Inauguramos a fábrica em plena pandemia de Covid-19 e fabricamos máscaras para proteger profissionais de saúde e a população.', ('fabrica-interna',)),
  ('2024', 'Primeiros monitores e injetoras produzidos pela 1000Medic', 'No mesmo ano começam as obras da nova fábrica.', ('tl-injetora-1000medic', 'tl-n1012')),
  ('2025', 'Nova fábrica inaugurada ao lado da sede', '', ('fachada-mural-2',)),
- ('Hoje', 'Toda a linha de injetoras de contraste e de raio-X da marca', 'Em 2026 começa a fabricação dos aparelhos de raio-X Fóton1000R em Pato Branco.', ('raio-x-fabrica', 'producao-injetora')),
+ ('2026', 'Raio-X Fóton1000R em produção', 'Com o Fóton1000R, a fábrica passa a produzir também os aparelhos de raio-X da marca.', ('raio-x-fabrica', 'producao-injetora')),
 ]
 # Produto em fundo claro: aparece inteiro (sem corte), com respiro, e o ano em azul.
 TL_FIT = {'tl-contrastes': '#fff', 'tl-injetora-2013': '#fff', 'tl-probe-cover': '#fff', 'tl-anestesia': '#fff',
@@ -848,7 +947,7 @@ def sobre():
  <div>
   <p>A 1000Medic começou em novembro de 2003, em Pato Branco, no Paraná, atendendo hospitais e clínicas do sudoeste do estado. Com o planejamento estratégico, a operação cresceu e passou a atender todo o território nacional.</p>
   <p>A fabricação começou em 2018, com o Probe Cover, protetor de sonda. Em 2020 inauguramos a fábrica própria e, em 2024, saíram dela as primeiras injetoras de contraste e os primeiros monitores multiparâmetro com a marca 1000Medic.</p>
-  <p>Em 2025 inauguramos a nova fábrica, ao lado da sede, e em 2026 começamos a fabricar os aparelhos de raio-X Fóton1000R. Hoje todas as injetoras de contraste e todos os aparelhos de raio-X da marca 1000Medic são produzidos em Pato Branco.</p>
+  <p>Em 2025 inauguramos a nova fábrica, ao lado da sede, e em 2026 começamos a fabricar os aparelhos de raio-X Fóton1000R.</p>
   <p>Junto com a fabricação, seguimos distribuindo marcas como GE HealthCare, Sino MDT e Biolight, com centro de distribuição em Sumaré (SP), filial em Palhoça (SC) e assistência técnica própria.</p>
   <div class="facts">
    <div class="fact"><b>2003</b><span>Fundação em Pato Branco (PR)</span></div>
@@ -867,7 +966,7 @@ def sobre():
 </div></section>
 
 <section class="sec"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Fabricação</p><h2>Fabricação no Brasil, em Pato Branco</h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic são fabricados aqui. A produção começou em 2018 com o Probe Cover, protetor de sonda. Em 2024 vieram os primeiros monitores multiparâmetro e, em 2026, os aparelhos de raio-X Fóton1000R.</p></div>
+ <div class="sec__head"><div><p class="eyebrow">Fabricação</p><h2>Fabricação no Brasil, em Pato Branco</h2></div><p class="lede">Todas as injetoras de contraste e todos os aparelhos de raio-X com a marca 1000Medic são fabricados aqui.</p></div>
  <div class="gallery3">
   <figure>{photo('producao-injetora', 'Injetora de contraste 1000Medic completa, com o console de comando')}</figure>
   <figure>{photo('raio-x-fabrica', 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco')}</figure>
@@ -1055,13 +1154,41 @@ def blog_index():
 </div>{PILLS}</section>
 <section class="sec--tight"><div class="wrap"><div class="posts">{cards}</div></div></section>'''
 
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize('NFD', H.unescape(re.sub(r'<[^>]+>', ' ', s))).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+def blog_body(slug):
+    """corpo do artigo sem o primeiro h2 quando ele repete o título da página (já no h1)"""
+    d = D['blog'][slug]; body = d['html'].strip()
+    m = re.match(r'<h2>(.*?)</h2>\s*', body, re.S)
+    if m:
+        h, t = _norm(m.group(1)), _norm(d['title'])
+        if h and (h.startswith(t) or t.startswith(h)): body = body[m.end():]
+    # parágrafo inteiro marcado como título no site atual (<h2><p>…</p>resto</h2>), com o mesmo
+    # parágrafo repetido logo depois: volta a ser parágrafo e a cópia sai
+    def unwrap(m):
+        first, rest = m.group(1), m.group(2).strip()
+        return f'<p>{first}</p>' + (f'<p>{rest}</p>' if rest else '')
+    body = re.sub(r'<h2>\s*<p>(.*?)</p>(.*?)</h2>(\s*<p>\1</p>)?', unwrap, body, flags=re.S)
+    return body
+def blog_desc(slug):
+    """descrição do Google: primeira frase completa do artigo (a do site atual começa com "Publicado em" e termina cortada)"""
+    m = re.search(r'<p>(.*?)</p>', blog_body(slug), re.S)
+    t = re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip() if m else ''
+    if len(t) <= 158: return t
+    cut = max(t.rfind('. ', 0, 158), t.rfind('? ', 0, 158))
+    return t[:cut + 1] if cut > 60 else t[:t.rfind(' ', 0, 155)].rstrip(',;:') + '…'
+for _s in D['blog']:
+    _h = HEADS.get('/blog/' + _s, {}).get('description') or ''
+    if _s != 'index' and (_h.startswith('Publicado em') or _h.endswith('…')): SEO_DESC['/blog/' + _s] = blog_desc(_s)
+
 def blog_post(slug):
     d = D['blog'][slug]; meta = next((x for x in D['blog']['index'] if x['slug'] == slug), {})
     cover = blog_img(d['img']) if d.get('img') else None
     others = [x for x in D['blog']['index'] if x['slug'] != slug][:3]
     oth = ''.join(f'<li><a class="link" href="{u("/blog/" + x["slug"])}">{esc(x["title"])}</a></li>' for x in others)
-    body = d['html']
-    # o primeiro h2 do corpo repete o título: vira subtítulo
+    body = blog_body(slug)
     return f'''
 <section class="phero" data-enter><div class="wrap">
  {crumbs([('Início', '/'), ('Blog', '/blog'), (d['title'], None)])}
@@ -1123,16 +1250,22 @@ def build():
     VER['search.js'] = hashlib.md5(js.encode('utf-8')).hexdigest()[:8]
 
 
-    pages = []
+    pages = []; hidden = {'/busca'}
     def emit(path, fn, active='', **kw):
         write(path, page(path, fn, active, **kw)); pages.append(path)
+        if kw.get('robots', '').startswith('noindex'): hidden.add(path)
     claude = '<meta name="claude:search" content="Proposta de novo site da 1000Medic, distribuidora e fabricante de equipamentos médicos. Página inicial com catálogo de produtos, fabricação própria, assistência técnica, marcas e formulário de orçamento, em visual claro e minimalista com fotos reais da fábrica, da matriz e da equipe.">' if MODE == 'preview' else ''
     emit('/', home, extra=claude)
     emit('/quem-somos', sobre, 'sobre', jsonld=sobre_jsonld())
     emit('/assistencia-tecnica', assistencia, 'assistencia')
     emit('/produtos', produtos_index)
     emit('/marcas', marcas_index, 'marcas')
-    for path in L: emit(path, lambda p=path: list_page(p), 'marcas' if path.startswith('/marcas') else '')
+    for path in L:
+        empty = not [s for s in L[path]['products'] if s in P]
+        kw = {'robots': 'noindex, follow', 'refresh': None} if empty else {}
+        if empty:
+            CUR['file'] = file_of(path); kw['refresh'] = u(EMPTY_TO.get(L[path]['slug'], '/produtos'))
+        emit(path, lambda p=path: list_page(p), 'marcas' if path.startswith('/marcas') else '', **kw)
     for slug in P: emit('/produto/' + slug, lambda s=slug: product(s), jsonld=product_jsonld(slug))
     emit('/blog', blog_index, 'blog')
     for slug in D['blog']:
@@ -1141,15 +1274,15 @@ def build():
     emit('/trabalhe-conosco', trabalhe)
     emit('/parceiro-distribuidor', parceiro)
     for nm in D['pages']: emit('/' + nm, lambda n=nm: legal(n))
-    emit('/busca', busca, title='Buscar produtos · 1000Medic', desc='Busque produtos da 1000Medic por nome, categoria ou marca.', jsonld=[], extra='<meta name="robots" content="noindex, follow">')
+    emit('/busca', busca, title='Buscar produtos · 1000Medic', desc='Busque produtos da 1000Medic por nome, categoria ou marca.', jsonld=[], robots='noindex, follow')
     CUR['file'] = '404.html'
-    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(sem_contato(head('/404', title='Página não encontrada · 1000Medic', desc='Página não encontrada.', jsonld=[]).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + header() + '<main id="conteudo">' + nf() + '</main>' + footer()))
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(nobreak(sem_contato(head('/404', title='Página não encontrada · 1000Medic', desc='Página não encontrada.', jsonld=[]).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"') + header() + '<main id="conteudo">' + nf() + '</main>' + footer())))
 
     if MODE == 'preview':
         # GitHub Pages (branch gh-pages) serve os arquivos como estão, sem passar pelo Jekyll
         open(os.path.join(OUT, '.nojekyll'), 'w').close()
     if MODE == 'prod':
-        sm = ''.join(f'<url><loc>{DOMAIN}{p if p != "/" else "/"}</loc><lastmod>{TODAY}</lastmod></url>' for p in pages if p != '/busca')
+        sm = ''.join(f'<url><loc>{DOMAIN}{p if p != "/" else "/"}</loc><lastmod>{TODAY}</lastmod></url>' for p in pages if p not in hidden)
         open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
         open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /manager\nDisallow: /api/\nSitemap: {DOMAIN}/sitemap.xml\n')
     print(MODE, 'páginas:', len(pages) + 1, '->', OUT)
