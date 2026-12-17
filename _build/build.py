@@ -873,7 +873,7 @@ TIMELINE = [
  ('2023', '20 anos e a linha de ultrassons', 'Completamos 20 anos e lançamos no Brasil a linha de aparelhos de ultrassom.', ('tl-ultrassom',)),
  ('2024', 'Equipamentos fabricados no Brasil', 'Saem da fábrica os primeiros monitores multiparâmetro e injetoras de contraste produzidos pela 1000Medic. No mesmo ano começam as obras da nova fábrica.', ('tl-injetora-1000medic', 'tl-n1012')),
  ('2025', 'Inauguração da nova fábrica', 'A nova fábrica da 1000Medic é inaugurada em Pato Branco (PR), ao lado da sede.', ('fachada-matriz',)),
- ('2026', 'Fabricação dos raios-X Fóton1000R', 'Começa a fabricação dos aparelhos de raio-X Fóton1000R em Pato Branco. São 23 anos de operação, com centro de distribuição em Sumaré (SP), filial em Palhoça (SC) e clientes em todo o Brasil.', ('tl-foton1000r',)),
+ ('2026', 'Raios-X Fóton1000R, SinoMRI e SinoAngio', 'Começa a fabricação dos aparelhos de raio-X Fóton1000R e das injetoras de contraste SinoMRI-BP e SinoAngio-1200 em Pato Branco. São 23 anos de operação, com centro de distribuição em Sumaré (SP), filial em Palhoça (SC) e clientes em todo o Brasil.', ('tl-foton1000r', 'tl-sinomri', 'tl-sinoangio')),
 ]
 TL_ALT = {
  'tl-sede-2003': 'Primeira sede da 1000Medic em Pato Branco, com a fachada verde',
@@ -889,6 +889,8 @@ TL_ALT = {
  'tl-n1012': 'Monitor multiparâmetro N1012, fabricado pela 1000Medic, visto de frente e de trás',
  'fachada-matriz': 'Nova fábrica da 1000Medic ao lado da sede, em Pato Branco',
  'tl-foton1000r': 'Aparelho de raio-X Fóton1000R Pro, fabricado pela 1000Medic',
+ 'tl-sinomri': 'Injetora de contraste SinoMRI-BP para ressonância magnética, fabricada pela 1000Medic',
+ 'tl-sinoangio': 'Injetora de contraste SinoAngio-1200 para hemodinâmica, fabricada pela 1000Medic',
  'fachada-mural-2': 'Fachada da nova fábrica da 1000Medic em Pato Branco, com o letreiro e o mural',
  'raio-x-fabrica': 'Aparelho de raio-X Fóton1000R montado na fábrica da 1000Medic em Pato Branco',
  'producao-injetora': 'Injetora de contraste 1000Medic completa, com o console de comando',
@@ -899,11 +901,12 @@ FAB_TL = [
  ('2020', 'Fábrica própria em Pato Branco (PR)', 'Inauguramos a fábrica em plena pandemia de Covid-19 e fabricamos máscaras para proteger profissionais de saúde e a população.', ('fabrica-interna',)),
  ('2024', 'Primeiros monitores e injetoras produzidos pela 1000Medic', 'No mesmo ano começam as obras da nova fábrica.', ('tl-injetora-1000medic', 'tl-n1012')),
  ('2025', 'Nova fábrica inaugurada ao lado da sede', '', ('fachada-mural-2',)),
- ('2026', 'Raio-X Fóton1000R em produção', 'Com o Fóton1000R, a fábrica passa a produzir também os aparelhos de raio-X da marca.', ('raio-x-fabrica', 'producao-injetora')),
+ ('2026', 'Raio-X Fóton1000R, SinoMRI e SinoAngio em produção', 'A fábrica passa a produzir também os aparelhos de raio-X Fóton1000R e as injetoras de contraste SinoMRI-BP, para ressonância magnética, e SinoAngio-1200, para hemodinâmica.', ('raio-x-fabrica', 'tl-sinomri', 'tl-sinoangio', 'producao-injetora')),
 ]
 # Produto em fundo claro: aparece inteiro (sem corte), com respiro, e o ano em azul.
 TL_FIT = {'tl-contrastes': '#fff', 'tl-injetora-2013': '#fff', 'tl-probe-cover': '#fff', 'tl-anestesia': '#fff',
-          'tl-dr-invivo': '#ebebeb', 'tl-ultrassom': '#fff', 'tl-injetora-1000medic': '#fff', 'tl-n1012': '#fff', 'tl-foton1000r': '#fff'}
+          'tl-dr-invivo': '#ebebeb', 'tl-ultrassom': '#fff', 'tl-injetora-1000medic': '#fff', 'tl-n1012': '#fff', 'tl-foton1000r': '#fff',
+          'tl-sinomri': '#fff', 'tl-sinoangio': '#fff'}
 # Foto que precisa aparecer inteira (todo mundo na foto): sem corte, com a própria foto desfocada no fundo.
 TL_BLUR = {'primeira-injetora': 'tl-primeira-injetora-blur'}
 TL_POS = {'tl-sede-2003': '50% 50%', 'matriz-lateral': '50% 50%'}
@@ -975,7 +978,7 @@ def sobre():
 </div></section>
 
 <section class="sec sec--soft" id="equipe"><div class="wrap">
- <div class="sec__head"><div><p class="eyebrow">Pessoas</p><h2>Equipe 1000Medic</h2></div><p class="lede">Todos os colaboradores da 1000Medic, de comercial, fábrica, logística e assistência técnica. Em 2026 o time levou o 1º lugar geral feminino e o 4º lugar geral masculino nos Jogos dos Trabalhadores de Pato Branco. <a class="more" href="{u('/trabalhe-conosco')}">Trabalhe conosco {I['right']}</a></p></div>
+ <div class="sec__head"><div><p class="eyebrow">Pessoas</p><h2>Uma equipe nota 1000!</h2></div><p class="lede">Temos uma equipe de profissionais dedicados e competentes, que diariamente fazem a diferença no dia a dia, levando produtos de qualidade, um atendimento ágil, serviços de excelência e comprometimento com nossos clientes e com as vidas que são impactadas com nossos produtos. <a class="more" href="{u('/trabalhe-conosco')}">Trabalhe conosco {I['right']}</a></p></div>
  <div class="trio">
   <figure>{photo('equipe-copa', 'Equipe da 1000Medic reunida na matriz, com a camisa amarela da empresa')}</figure>
   <figure>{photo('equipe-trofeu', 'Equipe da 1000Medic com o troféu dos Jogos dos Trabalhadores de Pato Branco, em frente à fábrica')}</figure>
