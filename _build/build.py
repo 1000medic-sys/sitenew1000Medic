@@ -237,6 +237,9 @@ N_CATS = sum(len(v) for v in GROUPS.values())
 # Fabricação própria (informado pela 1000Medic): todas as injetoras de contraste e todos os aparelhos de raio-X da marca.
 OWN_CATS = ('injetoras-de-contraste', 'raio-x')
 OWN_MADE = {s for c in OWN_CATS for s in L.get('/produtos/' + c, {}).get('products', []) if s in P and P[s].get('brand_slug') == '1000medic'}
+# fabricados pela 1000Medic fora dessas categorias (a categoria tem produtos de outras marcas): monitor N1012, desde 2024
+OWN_EXTRA = [s for s in ('monitor-multiparametro-n1012',) if s in P and P[s].get('brand_slug') == '1000medic']
+OWN_MADE |= set(OWN_EXTRA)
 MADE = '<span class="made">Fabricação própria</span>'
 
 def card_info(slug, size=640):
@@ -538,7 +541,7 @@ def home():
         tabs += f'<button type="button" role="tab" id="tab-{tid}" aria-controls="painel-{tid}" aria-selected="{"true" if gi == 0 else "false"}"{" tabindex=\"-1\"" if gi else ""}>{g} <small>{len(cats)}</small></button>'
         panels += f'<div role="tabpanel" id="painel-{tid}" aria-labelledby="tab-{tid}" tabindex="0"><div class="pcats">{cards}</div></div>'
     # linha 1000Medic: todas as injetoras de contraste e todos os raios-X (fabricação própria) + o restante da marca
-    own = [x for c in OWN_CATS for x in L.get('/produtos/' + c, {}).get('products', []) if x in OWN_MADE]
+    own = [x for c in OWN_CATS for x in L.get('/produtos/' + c, {}).get('products', []) if x in OWN_MADE] + OWN_EXTRA
     rest = [x for x in L.get('/marcas/1000medic', {}).get('products', []) if x in P and x not in OWN_MADE]
     rest_names = [P[x]['name'] for x in rest]
     rest_txt = (', '.join(rest_names[:-1]) + ' e ' + rest_names[-1]) if len(rest_names) > 1 else ''.join(rest_names)
